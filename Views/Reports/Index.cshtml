@@ -1,0 +1,144 @@
+@using RedondoMvcapp.Models
+
+@{
+    ViewData["Title"] = "Reports";
+    var items = (List<Item>)ViewBag.Items;
+    var lowStock = (PaginatedList<Item>)ViewBag.LowStock;
+    var suppliers = (List<Supplier>)ViewBag.Suppliers;
+    var movements = (PaginatedList<StockMovement>)ViewBag.Movements;
+    var dispatches = (List<Dispatch>)ViewBag.Dispatches;
+    var lowStockSearch = ViewData["LowStockSearch"] as string;
+    var movementSearch = ViewData["MovementSearch"] as string;
+    var totalStock = items.Sum(x => x.Quantity);
+    var inventoryValue = items.Sum(x => x.Price * x.Quantity);
+}
+
+<section class="reports-hero grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(260px,360px)]">
+    <div>
+        <span class="dashboard-eyebrow">Operational reports</span>
+        <h1>Reports</h1>
+        <p>Review stock risk, supplier coverage, movement history, and recent dispatch activity.</p>
+    </div>
+    <div class="reports-hero-summary">
+        <span>Inventory Value</span>
+        <strong>@($"₱{inventoryValue:N0}")</strong>
+        <small>@totalStock.ToString("N0") shoes currently tracked</small>
+    </div>
+</section>
+
+@if (ViewData["DateFilter"] is DateFilterViewModel reportsDateFilter)
+{
+    @await Html.PartialAsync("_DateFilterBar", reportsDateFilter)
+}
+
+<section class="reports-metrics grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4" aria-label="Report metrics">
+    <article class="report-metric-card report-metric-primary">
+        <span>Stock Report</span>
+        <strong>@totalStock.ToString("N0")</strong>
+        <small>@items.Count.ToString("N0") item types</small>
+    </article>
+    <article class="report-metric-card @(lowStock.Any() ? "report-metric-warning" : "")">
+        <span>Low Stock</span>
+        <strong>@lowStock.TotalCount.ToString("N0")</strong>
+        <small>@(lowStock.Any() ? "Needs attention" : "All good")</small>
+    </article>
+    <article class="report-metric-card">
+        <span>Suppliers</span>
+        <strong>@suppliers.Count.ToString("N0")</strong>
+        <small>Registered partners</small>
+    </article>
+    <article class="report-metric-card">
+        <span>Dispatch Records</span>
+        <strong>@dispatches.Count.ToString("N0")</strong>
+        <small>Recent outbound activity</small>
+    </article>
+</section>
+
+<section class="reports-grid grid grid-cols-1 xl:grid-cols-2">
+    <section class="report-panel">
+        <div class="report-panel-header">
+            <div>
+                <span class="report-panel-title">Low Stock Report</span>
+                <p>Items at or below reorder level, sorted by remaining quantity.</p>
+            </div>
+            <span class="report-count">@lowStock.TotalCount.ToString("N0") items</span>
+        </div>
+        <form asp-action="Index" method="get" class="table-search-form report-search-form grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+            <input type="hidden" name="movementSearch" value="@movementSearch" />
+            <div class="table-search-field">
+                <label class="form-label">Search Low Stock</label>
+                <input class="form-control" name="lowStockSearch" value="@lowStockSearch" placeholder="Item, SKU, brand, or category..." />
+            </div>
+            <div class="table-search-actions grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button class="btn btn-primary w-full" type="submit">Search</button>
+                <a class="btn btn-secondary w-full" asp-action="Index" asp-route-movementSearch="@movementSearch">Reset</a>
+            </div>
+        </form>
+
+        @if (lowStock.Any())
+        {
+            <div class="report-list">
+                @foreach (var item in lowStock)
+                {
+                    <div class="report-row">
+                        <div class="report-row-main">
+                            <strong>@item.Name</strong>
+                            <span>@item.SKU / reorder at @item.ReorderLevel</span>
+                        </div>
+                        <div class="report-row-value warning">@item.Quantity left</div>
+                    </div>
+                }
+            </div>
+            ViewData["PageRouteName"] = "lowStockPageNumber";
+            @await Html.PartialAsync("_Pagination", lowStock)
+            ViewData["PageRouteName"] = "pageNumber";
+        }
+        else
+        {
+            <div class="empty-state">No low stock items.</div>
+        }
+    </section>
+
+    <section class="report-panel">
+        <div class="report-panel-header">
+            <div>
+                <span class="report-panel-title">Recent Stock Movement</span>
+                <p>Latest stock in and stock out records with storage location.</p>
+            </div>
+            <span class="report-count">@movements.TotalCount.ToString("N0") records</span>
+        </div>
+        <form asp-action="Index" method="get" class="table-search-form report-search-form grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+            <input type="hidden" name="lowStockSearch" value="@lowStockSearch" />
+            <div class="table-search-field">
+                <label class="form-label">Search Movements</label>
+                <input class="form-control" name="movementSearch" value="@movementSearch" placeholder="Item, SKU, type, reference, remarks, or location..." />
+            </div>
+            <div class="table-search-actions grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button class="btn btn-primary w-full" type="submit">Search</button>
+                <a class="btn btn-secondary w-full" asp-action="Index" asp-route-lowStockSearch="@lowStockSearch">Reset</a>
+            </div>
+        </form>
+
+        @if (movements.Any())
+        {
+            <div class="report-list">
+                @foreach (var movement in movements)
+                {
+                    <div class="report-row">
+                        <div class="report-row-main">
+                            <strong>@movement.Type - @movement.Item?.Name</strong>
+                            <span>@movement.MovementDate.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") / @(movement.StockLocation?.FullName ?? "No location")</span>
+                        </div>
+                        <div class="report-row-value">@movement.Quantity.ToString("N0")</div>
+                    </div>
+                }
+            </div>
+            ViewData["PageRouteName"] = "pageNumber";
+            @await Html.PartialAsync("_Pagination", movements)
+        }
+        else
+        {
+            <div class="empty-state">No stock movement yet.</div>
+        }
+    </section>
+</section>

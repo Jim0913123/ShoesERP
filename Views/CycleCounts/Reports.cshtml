@@ -1,0 +1,132 @@
+@model List<RedondoMvcapp.Models.CycleCount>
+
+@{
+    ViewData["Title"] = "Cycle Count Reports";
+    var countTypes = ViewBag.CountTypes as string[] ?? CycleCount.CountTypes;
+    var warehouses = ViewBag.Warehouses as List<string> ?? [];
+    var countType = ViewBag.CountType as string;
+    var warehouse = ViewBag.Warehouse as string;
+    var product = ViewBag.Product as string;
+    var dateFrom = ViewBag.DateFrom as string;
+    var dateTo = ViewBag.DateTo as string;
+    var quickFilter = Context.Request.Query["quickFilter"].ToString();
+    var mostAdjustedProducts = ViewBag.MostAdjustedProducts as IEnumerable<dynamic> ?? [];
+}
+
+<div class="page-title page-title-actions">
+    <div>
+        <a class="breadcrumb-link" asp-action="Index">Back to cycle counts</a>
+        <h1>Cycle Count Reports</h1>
+        <p>Review posted counts, variance trends, and most adjusted products.</p>
+    </div>
+    <a class="btn btn-secondary" asp-action="Export" asp-route-countType="@countType" asp-route-warehouse="@warehouse" asp-route-quickFilter="@quickFilter" asp-route-dateFrom="@dateFrom" asp-route-dateTo="@dateTo">Export CSV</a>
+</div>
+
+@if (ViewData["DateFilter"] is DateFilterViewModel cycleReportDateFilter)
+{
+    @await Html.PartialAsync("_DateFilterBar", cycleReportDateFilter)
+}
+
+<div class="dispatch-monitor-grid">
+    <div class="dispatch-monitor-card dispatch-monitor-card-primary">
+        <span>Total Counts</span>
+        <strong>@Model.Count</strong>
+        <small>Matched by filters</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Inventory Gains</span>
+        <strong>@((int?)ViewBag.PositiveVariance ?? 0)</strong>
+        <small>Positive counted variance</small>
+    </div>
+    <div class="dispatch-monitor-card dispatch-monitor-card-warning">
+        <span>Inventory Losses</span>
+        <strong>@((int?)ViewBag.NegativeVariance ?? 0)</strong>
+        <small>Negative counted variance</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Net Variance</span>
+        <strong>@((int?)ViewBag.TotalVariance ?? 0)</strong>
+        <small>Gain minus loss</small>
+    </div>
+</div>
+
+<div class="table-filter-panel">
+    <form asp-action="Reports" method="get" class="table-search-form">
+        <div>
+            <label class="form-label">Type</label>
+            <select class="form-control" name="countType">
+                <option value="">All</option>
+                @foreach (var option in countTypes)
+                {
+                    <option value="@option" selected="@(option == countType)">@option</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label">Warehouse</label>
+            <select class="form-control" name="warehouse">
+                <option value="">All</option>
+                @foreach (var option in warehouses)
+                {
+                    <option value="@option" selected="@(option == warehouse)">@option</option>
+                }
+            </select>
+        </div>
+        <div class="table-search-field">
+            <label class="form-label">Product</label>
+            <input class="form-control" name="product" value="@product" placeholder="Product, SKU, or barcode" />
+        </div>
+        <div class="table-search-actions">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-secondary" asp-action="Reports">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="tracking-layout">
+    <section class="data-table-container tracking-main-panel">
+        <div class="data-table-header">
+            <span class="data-table-title">Adjustment by Count</span>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table inventory-table">
+                <thead>
+                    <tr>
+                        <th>Count</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Warehouse</th>
+                        <th>Items</th>
+                        <th>Variance</th>
+                        <th>Approved By</th>
+                        <th>Posted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var count in Model)
+                    {
+                        <tr>
+                            <td>@count.CountNumber</td>
+                            <td>@count.Type</td>
+                            <td><span class="badge badge-info">@count.Status</span></td>
+                            <td>@(count.StockLocation?.FullName ?? count.Warehouse ?? "-")</td>
+                            <td>@count.Items.Count</td>
+                            <td>@count.Items.Sum(row => row.VarianceQuantity).ToString("+#;-#;0")</td>
+                            <td>@(count.ApprovedBy ?? "-")</td>
+                            <td>@(count.PostedAt?.ToLocalTime().ToString("MMM dd, yyyy") ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <aside class="tracking-side">
+        <section class="module-panel">
+            <div class="tracking-card-title">Most Adjusted Products</div>
+            @foreach (var row in mostAdjustedProducts)
+            {
+                <p class="tracking-address"><strong>@row.Product</strong><br /><small>@row.Variance total variance across @row.Count row(s)</small></p>
+            }
+        </section>
+    </aside>
+</div>

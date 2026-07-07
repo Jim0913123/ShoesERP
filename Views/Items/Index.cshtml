@@ -1,0 +1,145 @@
+@model RedondoMvcapp.Models.PaginatedList<RedondoMvcapp.Models.Item>
+
+@{
+    ViewData["Title"] = "Inventory";
+    var search = ViewData["Search"] as string;
+    var lowStockOnly = ViewData["LowStockOnly"] as bool? ?? false;
+    var items = Model.ToList();
+    var totalItems = items.Count;
+    var lowStockItems = items.Count(i => i.Quantity <= i.ReorderLevel);
+    var totalValue = items.Sum(i => i.Price * i.Quantity);
+    var totalQty = items.Sum(i => i.Quantity);
+}
+
+<!-- Page Title -->
+<div class="page-title page-title-actions mb-4 flex flex-col lg:flex-row lg:items-end">
+    <div>
+        <h1>Inventory</h1>
+        <p>Manage your shoe collection and stock levels</p>
+    </div>
+    <a class="btn btn-primary w-full sm:w-auto" asp-action="Create">+ Add Item</a>
+</div>
+
+<!-- Metric Cards -->
+<div class="dashboard-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4" style="margin-bottom: 2rem;">
+    <div class="metric-card">
+        <div class="metric-card-header">
+            <span class="metric-card-title">Total Items</span>
+        </div>
+        <div class="metric-card-value">@totalItems</div>
+        <span class="metric-card-change">Active inventory</span>
+    </div>
+    <div class="metric-card">
+        <div class="metric-card-header">
+            <span class="metric-card-title">Low Stock</span>
+        </div>
+        <div class="metric-card-value">@lowStockItems</div>
+        <span class="metric-card-change @(lowStockItems > 0 ? "negative" : "")">@(lowStockItems > 0 ? "Needs reorder" : "All good")</span>
+    </div>
+    <div class="metric-card">
+        <div class="metric-card-header">
+            <span class="metric-card-title">Total Quantity</span>
+        </div>
+        <div class="metric-card-value">@totalQty</div>
+        <span class="metric-card-change">Units in stock</span>
+    </div>
+    <div class="metric-card">
+        <div class="metric-card-header">
+            <span class="metric-card-title">Inventory Value</span>
+        </div>
+        <div class="metric-card-value">@($"₱{totalValue:N0}")</div>
+        <span class="metric-card-change">Total worth</span>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="p-4 sm:p-6" style="background: white; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+    <form asp-action="Index" method="get" class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-end">
+        <div class="min-w-0">
+            <label class="form-label">Search Items</label>
+            <input class="form-control" name="search" value="@search" placeholder="Name, SKU, barcode, brand, or category..." style="border: 1px solid var(--border-color);" />
+        </div>
+        <div class="flex items-center gap-3">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" name="lowStockOnly" value="true" @(lowStockOnly ? "checked" : "") />
+                <span style="font-size: 14px;">Low stock only</span>
+            </label>
+        </div>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button class="btn btn-primary w-full" type="submit">Filter</button>
+            <a class="btn btn-secondary w-full" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Items Table -->
+@if (Model.Any())
+{
+    <div class="data-table-container">
+        <div class="data-table-header">
+            <span class="data-table-title">Inventory List</span>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table inventory-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Barcode</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Size</th>
+                        <th>Color</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th class="actions-heading">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div style="font-weight: 500;">@item.Name</div>
+                            </td>
+                            <td><code style="background: #f0f0f0; padding: 4px 8px; border-radius: 4px; font-size: 12px;">@item.SKU</code></td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Barcode) ? "-" : item.Barcode)</td>
+                            <td>@item.Brand</td>
+                            <td>@item.Category</td>
+                            <td>@item.Size</td>
+                            <td>@item.Color</td>
+                            <td style="font-weight: 600;">@($"₱{item.Price:N2}")</td>
+                            <td>@item.Quantity</td>
+                            <td>
+                                @if (item.IsLowStock)
+                                {
+                                    <span class="badge badge-pending">Low Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-active">In Stock</span>
+                                }
+                            </td>
+                            <td class="actions-cell inventory-actions-cell">
+                                <a class="btn btn-secondary" asp-action="Details" asp-route-id="@item.Id" data-details-modal data-details-title="@item.Name">Details</a>
+                                <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                <a class="btn btn-danger-soft" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @await Html.PartialAsync("_Pagination", Model)
+}
+else
+{
+    <div style="background: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 3rem; text-align: center;">
+        <div style="font-size: 48px; margin-bottom: 1rem;">📦</div>
+        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 0.5rem;">No items found</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Get started by adding your first shoe item to the inventory.</p>
+        <a class="btn btn-primary" asp-action="Create">+ Add Item</a>
+    </div>
+}

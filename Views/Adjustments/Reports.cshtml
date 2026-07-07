@@ -1,0 +1,78 @@
+@model List<RedondoMvcapp.Models.InventoryAdjustment>
+
+@{
+    ViewData["Title"] = "Adjustment Reports";
+    var adjustmentTypes = ViewBag.AdjustmentTypes as string[] ?? InventoryAdjustment.AdjustmentTypes;
+    var adjustmentType = ViewBag.AdjustmentType as string;
+    var dateFrom = ViewBag.DateFrom as string;
+    var dateTo = ViewBag.DateTo as string;
+    var quickFilter = Context.Request.Query["quickFilter"].ToString();
+    var filteredCount = Model.Count;
+    var approvedCount = Model.Count(row => row.Status == InventoryAdjustment.ApprovedStatus);
+    var damagedValue = Model.Where(row => row.Type == InventoryAdjustment.DamagedItemsType).Sum(row => Math.Abs(row.AdjustmentQuantity) * (row.Item?.Price ?? 0));
+    var lostValue = Model.Where(row => row.Type == InventoryAdjustment.LostItemsType).Sum(row => Math.Abs(row.AdjustmentQuantity) * (row.Item?.Price ?? 0));
+    var expiredValue = Model.Where(row => row.Type == InventoryAdjustment.ExpiredItemsType).Sum(row => Math.Abs(row.AdjustmentQuantity) * (row.Item?.Price ?? 0));
+}
+
+<div class="page-title page-title-actions">
+    <div>
+        <h1>Adjustment Reports</h1>
+        <p>Daily, monthly, warehouse, product, damaged, lost, and expired inventory reports.</p>
+    </div>
+    <div class="dispatch-inline-actions">
+        <a class="btn btn-secondary" asp-action="Export" asp-route-adjustmentType="@adjustmentType" asp-route-quickFilter="@quickFilter" asp-route-dateFrom="@dateFrom" asp-route-dateTo="@dateTo">Export Excel</a>
+        <a class="btn btn-secondary" asp-action="Export" asp-route-format="pdf" asp-route-adjustmentType="@adjustmentType" asp-route-quickFilter="@quickFilter" asp-route-dateFrom="@dateFrom" asp-route-dateTo="@dateTo">Export PDF</a>
+    </div>
+</div>
+
+@if (ViewData["DateFilter"] is DateFilterViewModel adjustmentReportDateFilter)
+{
+    @await Html.PartialAsync("_DateFilterBar", adjustmentReportDateFilter)
+}
+
+<div class="dispatch-monitor-grid">
+    <div class="dispatch-monitor-card"><span>Filtered Adjustments</span><strong>@filteredCount</strong><small>Selected date range</small></div>
+    <div class="dispatch-monitor-card"><span>Approved Adjustments</span><strong>@approvedCount</strong><small>Ready for reporting</small></div>
+    <div class="dispatch-monitor-card dispatch-monitor-card-warning"><span>Damaged Value</span><strong>@($"₱{damagedValue:N0}")</strong><small>Approved damaged stock</small></div>
+    <div class="dispatch-monitor-card dispatch-monitor-card-warning"><span>Loss / Expired</span><strong>@($"₱{lostValue + expiredValue:N0}")</strong><small>Lost and expired reports</small></div>
+</div>
+
+<div class="table-filter-panel">
+    <form asp-action="Reports" method="get" class="table-search-form">
+        <div>
+            <label class="form-label">Type</label>
+            <select class="form-control" name="adjustmentType">
+                <option value="">All</option>
+                @foreach (var option in adjustmentTypes)
+                {
+                    <option value="@option" selected="@(option == adjustmentType)">@option</option>
+                }
+            </select>
+        </div>
+        <div class="table-search-actions">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-secondary" asp-action="Reports">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="reports-grid">
+    <section class="report-panel">
+        <div class="report-panel-header"><div><span class="report-panel-title">Adjustment by Warehouse</span></div></div>
+        <div class="report-list">
+            @foreach (var group in Model.GroupBy(row => row.StockLocation?.FullName ?? "Unassigned").OrderByDescending(group => group.Count()))
+            {
+                <div class="report-row"><div class="report-row-main"><strong>@group.Key</strong><span>@group.Sum(row => row.AdjustmentQuantity).ToString("+#;-#;0") net quantity</span></div><div class="report-row-value">@group.Count()</div></div>
+            }
+        </div>
+    </section>
+    <section class="report-panel">
+        <div class="report-panel-header"><div><span class="report-panel-title">Adjustment by Product</span></div></div>
+        <div class="report-list">
+            @foreach (var group in Model.GroupBy(row => row.Item?.Name ?? "Unknown").OrderByDescending(group => group.Count()).Take(10))
+            {
+                <div class="report-row"><div class="report-row-main"><strong>@group.Key</strong><span>@group.Sum(row => row.AdjustmentQuantity).ToString("+#;-#;0") net quantity</span></div><div class="report-row-value">@group.Count()</div></div>
+            }
+        </div>
+    </section>
+</div>

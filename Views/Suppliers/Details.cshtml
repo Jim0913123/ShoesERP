@@ -1,0 +1,29 @@
+@model RedondoMvcapp.Models.Supplier
+
+@{
+    ViewData["Title"] = "Supplier Details";
+}
+
+<div class="page-title page-title-actions">
+    <div>
+        <a class="breadcrumb-link" asp-action="Index">Back to suppliers</a>
+        <h1>@Model.Name</h1>
+        <p>@Model.ContactPerson</p>
+    </div>
+</div>
+
+<section class="module-panel">
+    <div class="module-panel-header">
+        <div>
+            <h2>Supplier Summary</h2>
+            <span>Contact details and supplied items.</span>
+        </div>
+    </div>
+    <dl class="tracking-detail-grid">
+        <div><dt>Contact Person</dt><dd>@Model.ContactPerson</dd></div>
+        <div><dt>Phone</dt><dd>@Model.Phone</dd></div>
+        <div><dt>Email</dt><dd>@Model.Email</dd></div>
+        <div><dt>Address</dt><dd>@Model.Address</dd></div>
+        <div><dt>Supplied Items</dt><dd>@Model.SuppliedItems</dd></div>
+    </dl>
+</section>

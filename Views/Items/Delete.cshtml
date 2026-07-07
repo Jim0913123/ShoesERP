@@ -1,0 +1,68 @@
+@model RedondoMvcapp.Models.Item
+
+@{
+    ViewData["Title"] = "Delete Item";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-4">
+    <div class="page-header-content">
+        <h1 class="h2 mb-1">Delete Item</h1>
+        <p class="mb-0">This action cannot be undone</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger bg-opacity-10">
+                <h5 class="mb-0 text-danger">⚠️ Confirm Deletion</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Are you sure you want to delete <strong>@Model.Name</strong>?</p>
+                <p class="mb-0 text-muted">This will permanently remove this item from your inventory. This action cannot be undone.</p>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div>
+                            <label class="text-muted small text-uppercase fw-bold">SKU</label>
+                            <p class="h6 mb-0"><code style="background-color: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">@Model.SKU</code></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div>
+                            <label class="text-muted small text-uppercase fw-bold">Brand</label>
+                            <p class="h6 mb-0">@Model.Brand</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div>
+                            <label class="text-muted small text-uppercase fw-bold">Category</label>
+                            <p class="h6 mb-0">@Model.Category</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div>
+                            <label class="text-muted small text-uppercase fw-bold">Quantity</label>
+                            <p class="h6 mb-0">@Model.Quantity units</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="mt-4">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">
+                    <span>🗑️ Delete Item</span>
+                </button>
+                <a class="btn btn-outline-secondary px-4" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

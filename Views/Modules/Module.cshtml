@@ -1,0 +1,47 @@
+@model RedondoMvcapp.Models.ModulePageViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="page-title">
+    <h1>@Model.Title</h1>
+    <p>@Model.Description</p>
+</div>
+
+<div class="module-panel">
+    <div class="module-panel-header">
+        <h2>Module Scope</h2>
+        <span>Planned warehouse ERP module</span>
+    </div>
+
+    <div class="module-feature-grid">
+        @foreach (var feature in Model.Features)
+        {
+            <div class="module-feature">
+                <span class="module-feature-dot"></span>
+                <span>@feature</span>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.Reports.Any())
+{
+    <div class="module-panel">
+        <div class="module-panel-header">
+            <h2>Report Types</h2>
+            <span>Available after report data is connected</span>
+        </div>
+
+        <div class="module-feature-grid">
+            @foreach (var report in Model.Reports)
+            {
+                <div class="module-feature">
+                    <span class="module-feature-dot"></span>
+                    <span>@report</span>
+                </div>
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,122 @@
+@model RedondoMvcapp.Models.InventoryAdjustment
+
+@{
+    ViewData["Title"] = "Create Adjustment";
+    var itemSnapshotsJson = System.Text.Json.JsonSerializer.Serialize(ViewBag.ItemSnapshots ?? Array.Empty<object>());
+    var locationStockSnapshotsJson = System.Text.Json.JsonSerializer.Serialize(ViewBag.LocationStockSnapshots ?? Array.Empty<object>());
+}
+
+<div class="page-title">
+    <h1>Create Inventory Adjustment</h1>
+    <p>Submit a counted quantity difference for approval before stock is changed.</p>
+</div>
+
+<form asp-action="Create" method="post">
+    <div class="module-panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="AdjustmentNumber" class="form-label"></label>
+                <input asp-for="AdjustmentNumber" class="form-control" readonly />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="AdjustmentDate" class="form-label"></label>
+                <input asp-for="AdjustmentDate" class="form-control" type="date" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StockLocationId" class="form-label"></label>
+                <select asp-for="StockLocationId" asp-items="ViewBag.StockLocations" class="form-control">
+                    <option value="">Select warehouse place</option>
+                </select>
+                <span asp-validation-for="StockLocationId" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" asp-items="ViewBag.AdjustmentTypes" class="form-control"></select>
+                <span asp-validation-for="Type" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ItemId" class="form-label">SKU / Product</label>
+                <select asp-for="ItemId" asp-items="ViewBag.Items" class="form-control" id="itemSelect">
+                    <option value="">Select item</option>
+                </select>
+                <span asp-validation-for="ItemId" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Product Name</label>
+                <input class="form-control" id="productName" readonly />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">SKU / Product Code</label>
+                <input class="form-control" id="productSku" readonly />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="SystemQuantity" class="form-label"></label>
+                <input asp-for="SystemQuantity" class="form-control" id="systemQty" readonly />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PhysicalQuantity" class="form-label"></label>
+                <input asp-for="PhysicalQuantity" class="form-control" id="physicalQty" type="number" min="0" />
+                <span asp-validation-for="PhysicalQuantity" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AdjustmentQuantity" class="form-label"></label>
+                <input asp-for="AdjustmentQuantity" class="form-control" id="adjustmentQty" readonly />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Reason" class="form-label"></label>
+                <input asp-for="Reason" class="form-control" placeholder="Required reason for audit trail" />
+                <span asp-validation-for="Reason" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Remarks" class="form-label"></label>
+                <input asp-for="Remarks" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-secondary" name="submitAction" value="draft" type="submit">Save Draft</button>
+    <button class="btn btn-primary" name="submitAction" value="submit" type="submit">Submit for Approval</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const items = @Html.Raw(itemSnapshotsJson);
+        const locationStocks = @Html.Raw(locationStockSnapshotsJson);
+        const itemSelect = document.getElementById("itemSelect");
+        const locationSelect = document.getElementById("StockLocationId");
+        const productName = document.getElementById("productName");
+        const productSku = document.getElementById("productSku");
+        const systemQty = document.getElementById("systemQty");
+        const physicalQty = document.getElementById("physicalQty");
+        const adjustmentQty = document.getElementById("adjustmentQty");
+
+        function syncItem() {
+            const item = items.find(row => String(row.Id) === itemSelect.value || String(row.id) === itemSelect.value);
+            const name = item?.Name ?? item?.name ?? "";
+            const sku = item?.SKU ?? item?.sku ?? "";
+            const locationStock = locationStocks.find(row =>
+                (String(row.ItemId) === itemSelect.value || String(row.itemId) === itemSelect.value) &&
+                (String(row.StockLocationId) === locationSelect.value || String(row.stockLocationId) === locationSelect.value));
+            const qty = locationSelect.value
+                ? (locationStock?.Quantity ?? locationStock?.quantity ?? 0)
+                : (item?.Quantity ?? item?.quantity ?? 0);
+            productName.value = name;
+            productSku.value = sku;
+            systemQty.value = item ? qty : "";
+            syncAdjustment();
+        }
+
+        function syncAdjustment() {
+            const system = Number(systemQty.value || 0);
+            const physical = Number(physicalQty.value || 0);
+            adjustmentQty.value = physical - system;
+        }
+
+        itemSelect.addEventListener("change", syncItem);
+        locationSelect.addEventListener("change", syncItem);
+        physicalQty.addEventListener("input", syncAdjustment);
+        syncItem();
+    </script>
+}

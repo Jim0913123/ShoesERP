@@ -1,0 +1,91 @@
+@model RedondoMvcapp.Models.PaginatedList<RedondoMvcapp.Models.StockMovement>
+
+@{
+    ViewData["Title"] = "Stock In";
+    var search = ViewData["Search"] as string;
+    var canProcessStock = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.WarehouseManager) || User.IsInRole(AppRoles.InventoryStaff);
+}
+
+<div class="page-title page-title-actions flex flex-col lg:flex-row lg:items-end">
+    <div>
+        <h1>Stock In</h1>
+        <p>Receive inventory into warehouse locations and track inbound audit history.</p>
+    </div>
+    @if (canProcessStock)
+    {
+        <a class="btn btn-primary w-full sm:w-auto" asp-action="Create">Record Stock In</a>
+    }
+</div>
+
+@if (ViewData["DateFilter"] is DateFilterViewModel stockDateFilter)
+{
+    @await Html.PartialAsync("_DateFilterBar", stockDateFilter)
+}
+
+@if (TempData["Warning"] is string warning)
+{
+    <div class="alert alert-warning">@warning</div>
+}
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-info">@success</div>
+}
+
+<div class="table-filter-panel">
+    <form asp-action="Index" method="get" class="table-search-form grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <div class="table-search-field">
+            <label class="form-label">Search Stock Movements</label>
+            <input class="form-control" name="search" value="@search" placeholder="Item, SKU, supplier, source, reference, remarks, or location..." />
+        </div>
+        <div class="table-search-actions grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button class="btn btn-primary w-full" type="submit">Search</button>
+            <a class="btn btn-secondary w-full" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="data-table-container">
+    <div class="data-table-header">
+        <span class="data-table-title">Stock In History</span>
+    </div>
+    <div class="table-scroll">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Item</th>
+                <th>Type</th>
+                <th>Quantity</th>
+                <th>Supplier</th>
+                <th>Warehouse Location</th>
+                <th>Source</th>
+                <th>Reference</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movement in Model)
+            {
+                <tr>
+                    <td>@movement.MovementDate.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</td>
+                    <td>@movement.Item?.Name</td>
+                    <td><span class="badge @(movement.Type == "Stock In" ? "badge-active" : "badge-pending")">@movement.Type</span></td>
+                    <td>@movement.Quantity</td>
+                    <td>@(movement.Supplier?.Name ?? "-")</td>
+                    <td>@(movement.StockLocation?.FullName ?? "-")</td>
+                    <td>@(movement.SourceType ?? "-")</td>
+                    <td>@movement.Reference</td>
+                    <td>@movement.Remarks</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)
+
+@if (!Model.Any())
+{
+    <div class="empty-state mt-3">No stock movement recorded yet.</div>
+}

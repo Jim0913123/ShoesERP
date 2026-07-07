@@ -1,0 +1,47 @@
+@model RedondoMvcapp.Models.Item
+
+@{
+    ViewData["Title"] = "Edit Item";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-4">
+    <div class="page-header-content">
+        <h1 class="h2 mb-1">Edit Item</h1>
+        <p class="mb-0">Update shoe item details in your warehouse inventory</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CreatedAt" />
+            <input type="hidden" asp-for="LastMovementAt" />
+            <input type="hidden" asp-for="LastMovedBy" />
+            <partial name="_Form" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <span>✓ Save Changes</span>
+                </button>
+                <a class="btn btn-outline-secondary px-4" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📝 Item Info</h5>
+            </div>
+            <div class="card-body small">
+                <p class="mb-2"><strong>SKU:</strong> <code style="background-color: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">@Model.SKU</code></p>
+                <p class="mb-2"><strong>Created:</strong> @Model.CreatedAt.ToLocalTime().ToString("g")</p>
+                <p class="mb-0"><strong>Status:</strong> <span class="badge @(Model.Status == "Active" ? "text-bg-success" : "text-bg-secondary")">@Model.Status</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}}
+}

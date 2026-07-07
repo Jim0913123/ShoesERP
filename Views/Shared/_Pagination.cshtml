@@ -1,0 +1,40 @@
+@model RedondoMvcapp.Models.IPaginatedList
+
+@{
+    var pageRouteName = ViewData["PageRouteName"] as string ?? "pageNumber";
+    var routeValues = new Dictionary<string, string?>();
+    foreach (var query in ViewContext.HttpContext.Request.Query)
+    {
+        if (!string.Equals(query.Key, pageRouteName, StringComparison.OrdinalIgnoreCase))
+        {
+            routeValues[query.Key] = query.Value.ToString();
+        }
+    }
+
+    var startItem = Model.TotalCount == 0 ? 0 : ((Model.PageIndex - 1) * 5) + 1;
+    var endItem = Math.Min(Model.PageIndex * 5, Model.TotalCount);
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination-shell" aria-label="Table pagination">
+        <div class="pagination-summary">Showing @startItem-@endItem of @Model.TotalCount</div>
+        <div class="pagination-controls">
+            @{
+                routeValues[pageRouteName] = (Model.PageIndex - 1).ToString();
+            }
+            <a class="pagination-link @(Model.HasPreviousPage ? "" : "disabled")" asp-all-route-data="routeValues">Previous</a>
+
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                routeValues[pageRouteName] = pageNumber.ToString();
+                <a class="pagination-link @(pageNumber == Model.PageIndex ? "active" : "")" asp-all-route-data="routeValues">@pageNumber</a>
+            }
+
+            @{
+                routeValues[pageRouteName] = (Model.PageIndex + 1).ToString();
+            }
+            <a class="pagination-link @(Model.HasNextPage ? "" : "disabled")" asp-all-route-data="routeValues">Next</a>
+        </div>
+    </nav>
+}

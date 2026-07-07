@@ -1,0 +1,41 @@
+@model AdminDispatchNotificationsViewModel
+
+@if (Model.PendingCount > 0)
+{
+    <details class="notification-panel">
+        <summary class="notification-card" aria-label="@Model.PendingCount pending dispatch request@(Model.PendingCount == 1 ? "" : "s")">
+            <span class="notification-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
+                </svg>
+            </span>
+            <span class="notification-copy">
+                <strong>@Model.PendingCount pending request@(Model.PendingCount == 1 ? "" : "s")</strong>
+                <small>Dispatch approval needed</small>
+            </span>
+            <span class="notification-count">@Model.PendingCount</span>
+        </summary>
+        <div class="notification-menu">
+            <div class="notification-menu-header">
+                <strong>New dispatch requests</strong>
+                <a asp-controller="Dispatch" asp-action="Index">View all</a>
+            </div>
+            <div class="notification-list">
+                @foreach (var request in Model.RecentRequests)
+                {
+                    <a class="notification-list-item" asp-controller="Dispatch" asp-action="Details" asp-route-id="@request.Id">
+                        <span class="notification-list-title">@request.CustomerReference</span>
+                        <span class="notification-list-meta">
+                            @request.RecipientName
+                            @if (!string.IsNullOrWhiteSpace(request.ItemName))
+                            {
+                                <span> · @request.ItemName</span>
+                            }
+                        </span>
+                        <span class="notification-list-meta">Qty @request.Quantity · @request.DispatchDate.ToLocalTime().ToString("MMM d, h:mm tt")</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </details>
+}

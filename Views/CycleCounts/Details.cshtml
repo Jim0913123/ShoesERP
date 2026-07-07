@@ -1,0 +1,184 @@
+@model RedondoMvcapp.Models.CycleCount
+
+@{
+    ViewData["Title"] = "Cycle Count Details";
+    var logs = ViewBag.Logs as List<CycleCountLog> ?? [];
+    var canApprove = (bool?)ViewBag.CanApprove ?? false;
+    var canEnterCounts = Model.Status == CycleCount.DraftStatus || Model.Status == CycleCount.InProgressStatus;
+}
+
+<div class="page-title page-title-actions">
+    <div>
+        <a class="breadcrumb-link" asp-action="Index">Back to cycle counts</a>
+        <h1>@Model.CountNumber</h1>
+        <p>@Model.Type count - @(Model.StockLocation?.FullName ?? Model.Warehouse ?? "All warehouses")</p>
+    </div>
+    <span class="badge badge-info">@Model.Status</span>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-info">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="tracking-layout">
+    <section class="module-panel tracking-main-panel">
+        <div class="module-panel-header">
+            <div>
+                <h2>Count Sheet</h2>
+                <span>Enter physical stock counts and submit the completed sheet for admin review.</span>
+            </div>
+            <div class="dispatch-inline-actions">
+                @if (Model.Status == CycleCount.DraftStatus)
+                {
+                    <form asp-action="Start" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button class="btn btn-primary" type="submit">Start Count</button>
+                    </form>
+                }
+                @if (canApprove && Model.Status == CycleCount.PendingReviewStatus)
+                {
+                    <form asp-action="Approve" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button class="btn btn-primary" type="submit">Approve</button>
+                    </form>
+                    <form asp-action="Reject" method="post" class="dispatch-status-form">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input class="form-control" name="rejectionReason" placeholder="Rejection reason" />
+                        <button class="btn btn-danger-soft" type="submit">Reject</button>
+                    </form>
+                }
+                @if (canApprove && Model.Status == CycleCount.ApprovedStatus)
+                {
+                    <form asp-action="Post" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button class="btn btn-primary" type="submit">Post Inventory</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <dl class="tracking-detail-grid">
+            <div><dt>Start Date</dt><dd>@Model.StartDate.ToString("MMM dd, yyyy")</dd></div>
+            <div><dt>Due Date</dt><dd>@Model.DueDate.ToString("MMM dd, yyyy")</dd></div>
+            <div><dt>Assigned Users</dt><dd>@(Model.AssignedUsers ?? "-")</dd></div>
+            <div><dt>Created By</dt><dd>@Model.CreatedBy</dd></div>
+            <div><dt>Approved By</dt><dd>@(Model.ApprovedBy ?? "-")</dd></div>
+            <div><dt>Posted At</dt><dd>@(Model.PostedAt?.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") ?? "-")</dd></div>
+        </dl>
+    </section>
+    <aside class="tracking-side">
+        <section class="module-panel">
+            <div class="tracking-card-title">Variance Summary</div>
+            <p class="tracking-address">Items: @Model.Items.Count</p>
+            <p class="tracking-address">Counted: @Model.Items.Count(row => row.PhysicalQuantity is not null)</p>
+            <p class="tracking-address">Major variance: @Model.Items.Count(row => row.VarianceCategory == "Major Variance")</p>
+            <small>Total difference @Model.Items.Sum(row => row.VarianceQuantity).ToString("+#;-#;0")</small>
+        </section>
+    </aside>
+</div>
+
+<section class="data-table-container">
+    <div class="data-table-header">
+        <span class="data-table-title">Physical Count Entry</span>
+    </div>
+    <form asp-action="SubmitCounts" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="table-scroll">
+            <table class="data-table inventory-table cycle-count-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Location</th>
+                        <th>System Qty</th>
+                        <th>Physical Qty</th>
+                        <th>Variance</th>
+                        <th>Category</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items.OrderBy(row => row.Item?.SKU))
+                    {
+                        <tr>
+                            <td>
+                                <strong>@row.Item?.Name</strong>
+                                <div class="dispatch-last-scan">@row.Item?.SKU - @row.Item?.Barcode</div>
+                                <input type="hidden" name="rowIds" value="@row.Id" />
+                            </td>
+                            <td>@(row.StockLocation?.FullName ?? "-")</td>
+                            <td class="system-qty">@row.SystemQuantity</td>
+                            <td>
+                                <input class="form-control physical-count-input" name="physicalQuantities" type="number" min="0" value="@row.PhysicalQuantity" @(canEnterCounts ? null : "readonly") />
+                            </td>
+                            <td><span class="badge variance-badge">@row.VarianceQuantity.ToString("+#;-#;0")</span></td>
+                            <td><span class="variance-category">@row.VarianceCategory</span></td>
+                            <td><input class="form-control" name="remarks" value="@row.Remarks" @(canEnterCounts ? null : "readonly") /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (canEnterCounts)
+        {
+            <div class="dispatch-inline-actions p-3">
+                <button class="btn btn-primary" type="submit">Submit for Review</button>
+            </div>
+        }
+    </form>
+</section>
+
+<section class="module-panel tracking-timeline-panel">
+    <div class="module-panel-header">
+        <div>
+            <h2>Audit Trail</h2>
+            <span>Cycle count logs are retained for review.</span>
+        </div>
+    </div>
+    <div class="tracking-timeline">
+        @foreach (var log in logs)
+        {
+            <div class="tracking-timeline-row">
+                <span class="tracking-timeline-index">@log.Id</span>
+                <div>
+                    <strong>@log.Action</strong>
+                    <span>@(log.OldValue ?? "-") -> @(log.NewValue ?? "-")</span>
+                    <small>@log.UserId - @log.Timestamp.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</small>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function classifyVariance(systemQuantity, varianceQuantity) {
+            if (varianceQuantity === 0) return "No Variance";
+            const absolute = Math.abs(varianceQuantity);
+            const percent = systemQuantity === 0 ? 100 : (absolute / systemQuantity) * 100;
+            return absolute >= 5 || percent >= 5 ? "Major Variance" : "Minor Variance";
+        }
+
+        function syncRow(input) {
+            const row = input.closest("tr");
+            const systemQuantity = Number(row.querySelector(".system-qty").textContent || 0);
+            const physicalQuantity = Number(input.value || 0);
+            const variance = physicalQuantity - systemQuantity;
+            const badge = row.querySelector(".variance-badge");
+            badge.textContent = variance > 0 ? `+${variance}` : String(variance);
+            badge.classList.toggle("badge-active", variance > 0);
+            badge.classList.toggle("badge-danger", variance < 0);
+            badge.classList.toggle("badge-pending", variance === 0);
+            row.querySelector(".variance-category").textContent = classifyVariance(systemQuantity, variance);
+        }
+
+        document.querySelectorAll(".physical-count-input").forEach(input => {
+            input.addEventListener("input", () => syncRow(input));
+            syncRow(input);
+        });
+    </script>
+}

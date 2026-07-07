@@ -1,0 +1,70 @@
+@model RedondoMvcapp.Models.CycleCount
+
+@{
+    ViewData["Title"] = "Create Cycle Count";
+}
+
+<div class="page-title">
+    <h1>Create Cycle Count</h1>
+    <p>Select a warehouse scope and generate a locked count sheet from current system quantities.</p>
+</div>
+
+<form asp-action="Create" method="post">
+    <div class="module-panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="CountNumber" class="form-label"></label>
+                <input asp-for="CountNumber" class="form-control" readonly />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" asp-items="ViewBag.CountTypes" class="form-control"></select>
+                <span asp-validation-for="Type" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StartDate" class="form-label"></label>
+                <input asp-for="StartDate" class="form-control" type="date" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DueDate" class="form-label"></label>
+                <input asp-for="DueDate" class="form-control" type="date" />
+                <span asp-validation-for="DueDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Warehouse" class="form-label"></label>
+                <select asp-for="Warehouse" asp-items="ViewBag.Warehouses" class="form-control">
+                    <option value="">All warehouses</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="StockLocationId" class="form-label"></label>
+                <select asp-for="StockLocationId" asp-items="ViewBag.StockLocations" class="form-control">
+                    <option value="">All warehouse places</option>
+                </select>
+                <span asp-validation-for="StockLocationId" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ProductCategory" class="form-label"></label>
+                <select asp-for="ProductCategory" asp-items="ViewBag.Categories" class="form-control">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AssignedUsers" class="form-label"></label>
+                <input asp-for="AssignedUsers" class="form-control" placeholder="Names or usernames separated by comma" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">SKU / Barcode List</label>
+                <textarea class="form-control" name="skuList" rows="3" placeholder="Optional: paste SKU or barcode values separated by comma or new line">@ViewBag.SkuList</textarea>
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Generate Count Sheet</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

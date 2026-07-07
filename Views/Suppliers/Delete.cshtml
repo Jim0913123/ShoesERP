@@ -1,0 +1,19 @@
+@model RedondoMvcapp.Models.Supplier
+
+@{
+    ViewData["Title"] = "Delete Supplier";
+}
+
+<div class="page-title">
+    <h1>Delete Supplier</h1>
+    <p>Remove this supplier profile.</p>
+</div>
+
+<div class="module-panel">
+    <p>Delete <strong>@Model.Name</strong>?</p>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button class="btn btn-danger-soft" type="submit">Delete</button>
+        <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>

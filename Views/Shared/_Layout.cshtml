@@ -1,0 +1,252 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Chupatos</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            corePlugins: { preflight: false }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RedondoMvcapp.styles.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    @{
+        bool IsInRole(string role) => User.IsInRole(role);
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var isLoginPage = currentController == "Account" && currentAction == "Login";
+        var isForgotPasswordPage = currentController == "Account" && currentAction == "ForgotPassword";
+        var isAdmin = IsInRole(AppRoles.Admin);
+        var isWarehouseManager = IsInRole(AppRoles.WarehouseManager);
+        var isInventoryStaff = IsInRole(AppRoles.InventoryStaff);
+        var isDispatchStaff = IsInRole(AppRoles.DispatchStaff);
+        var isAuditor = IsInRole(AppRoles.Auditor);
+        var canViewInventory = isAdmin || isWarehouseManager || isInventoryStaff;
+        var canManageLocations = isAdmin || isWarehouseManager;
+        var canManageSuppliers = isAdmin || isWarehouseManager;
+        var canViewStock = isAdmin || isWarehouseManager || isInventoryStaff;
+        var canViewAuditLog = canViewStock || isAuditor;
+        var canViewDispatch = isAdmin || isWarehouseManager || isDispatchStaff;
+        var canManageAdjustments = isAdmin || isWarehouseManager || isInventoryStaff;
+        var canManageCycleCounts = isAdmin || isWarehouseManager || isInventoryStaff;
+        var canViewReports = isAdmin || isWarehouseManager || isDispatchStaff || isAuditor;
+        var canViewAuditLogs = isAdmin || isWarehouseManager;
+        var userName = User.Identity?.Name ?? "User";
+        var userRole = User.Claims.FirstOrDefault(claim => claim.Type == System.Security.Claims.ClaimTypes.Role)?.Value ?? "Signed in";
+        var assignedWarehouse = WarehouseAccess.GetAssignedWarehouse(User) ?? "All Warehouses";
+        var userInitial = string.IsNullOrWhiteSpace(userName) ? "U" : userName[..1].ToUpperInvariant();
+    }
+
+    @if (isLoginPage || isForgotPasswordPage)
+    {
+        <main role="main" class="auth-shell">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+    <div class="app-shell lg:flex">
+        <button class="mobile-sidebar-backdrop lg:hidden" type="button" aria-label="Close navigation" data-sidebar-backdrop></button>
+        <aside class="sidebar">
+            <div class="sidebar-brand-row">
+                <a href="@Url.Action("Index", "Home")" class="brand">
+                    <img class="brand-logo" src="~/images/chupatos_cortez_logo.svg" alt="Chupatos Shoe Warehouse" />
+                    <span class="brand-name">Chupatos Warehouse</span>
+                </a>
+                <button class="sidebar-toggle" type="button" aria-label="Toggle sidebar" data-sidebar-toggle>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z" /></svg>
+                </button>
+            </div>
+            <div class="sidebar-account-indicator" aria-label="Signed in account and warehouse">
+                <span class="sidebar-account-avatar">@userInitial</span>
+                <span class="sidebar-account-copy">
+                    <strong>@userName</strong>
+                    <small>@assignedWarehouse</small>
+                </span>
+            </div>
+            <nav class="main-nav" aria-label="Primary navigation">
+                @if (!isAuditor)
+                {
+                    <div class="nav-section">
+                        <span class="nav-section-title">Overview</span>
+                        <a href="@Url.Action("Index", "Home")" class="nav-item @(currentController == "Home" ? "active" : "")">
+                            <span class="nav-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm10 7h6V4h-6v16ZM4 20h6v-5H4v5Z" /></svg>
+                            </span>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+                }
+
+                @if (canViewInventory || canManageLocations || canManageSuppliers)
+                {
+                    <div class="nav-section">
+                        <span class="nav-section-title">Inventory</span>
+                        @if (canViewInventory)
+                        {
+                            <a href="@Url.Action("Index", "Items")" class="nav-item @(currentController == "Items" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Zm1 2.7 6 3.4v6.8l-6-3.4v-6.8Zm8 10.2v-6.8l6-3.4V17l-6 3.4Z" /></svg>
+                                </span>
+                                <span>Items</span>
+                            </a>
+                        }
+                        @if (canManageLocations)
+                        {
+                            <a href="@Url.Action("Index", "Locations")" class="nav-item @(currentController == "Locations" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" /></svg>
+                                </span>
+                                <span>Locations</span>
+                            </a>
+                        }
+                        @if (canManageSuppliers)
+                        {
+                            <a href="@Url.Action("Index", "Suppliers")" class="nav-item @(currentController == "Suppliers" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M3 7h10v10H3V7Zm12 3h3l3 4v3h-2a2 2 0 0 1-4 0h-4a2 2 0 0 1-4 0H5V9h10v1Zm2 6.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1Zm-8 0a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1Z" /></svg>
+                                </span>
+                                <span>Suppliers</span>
+                            </a>
+                        }
+                    </div>
+                }
+
+                @if (canViewAuditLog || canViewDispatch || canManageAdjustments || canManageCycleCounts)
+                {
+                    <div class="nav-section">
+                        <span class="nav-section-title">Operations</span>
+                        @if (canViewAuditLog)
+                        {
+                            <a href="@Url.Action("Index", "Stock")" class="nav-item @(currentController == "Stock" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M7 3h10v4h3l-8 8-8-8h3V3Zm-2 14h14v4H5v-4Z" /></svg>
+                                </span>
+                                <span>@(isAuditor ? "Edit Log" : "Stock In")</span>
+                            </a>
+                        }
+                        @if (canViewStock)
+                        {
+                            <a href="@Url.Action("Index", "WarehouseTracking")" class="nav-item @(currentController == "WarehouseTracking" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 4h16v5H4V4Zm0 7h7v9H4v-9Zm9 0h7v9h-7v-9Zm-7-5v1h12V6H6Zm0 7v5h3v-5H6Zm9 0v5h3v-5h-3Z" /></svg>
+                                </span>
+                                <span>Warehouse Tracking</span>
+                            </a>
+                        }
+                        @if (canViewDispatch)
+                        {
+                            <a href="@Url.Action("Index", "Dispatch")" class="nav-item @(currentController == "Dispatch" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M3 6h11v8h2.2l2.1-3H21v6h-2a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H3V6Zm3.5 12a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Zm10 0a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z" /></svg>
+                                </span>
+                                <span>Dispatch</span>
+                            </a>
+                        }
+                        @if (canManageAdjustments)
+                        {
+                            <a href="@Url.Action("Index", "Adjustments")" class="nav-item @(currentController == "Adjustments" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 7h10a3 3 0 1 0 0-2H4v2Zm0 12h4a3 3 0 1 0 0-2H4v2Zm0-6h16v-2H4v2Z" /></svg>
+                                </span>
+                                <span>Adjustments</span>
+                            </a>
+                        }
+                        @if (canManageCycleCounts)
+                        {
+                            <a href="@Url.Action("Index", "CycleCounts")" class="nav-item @(currentController == "CycleCounts" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5V3Zm3 4h8V5H8v2Zm0 4h8V9H8v2Zm0 4h5v-2H8v2Zm8.2 3.4 3.6-3.6-1.4-1.4-2.2 2.2-1-1-1.4 1.4 2.4 2.4Z" /></svg>
+                                </span>
+                                <span>Cycle Counts</span>
+                            </a>
+                        }
+                    </div>
+                }
+
+                @if (canViewReports)
+                {
+                    <div class="nav-section">
+                        <span class="nav-section-title">Insights</span>
+                        <a href="@Url.Action("Index", "Reports")" class="nav-item @(currentController == "Reports" ? "active" : "")">
+                            <span class="nav-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5V3Zm3 13h2v-5H8v5Zm4 0h2V8h-2v8Zm4 0h2v-3h-2v3Z" /></svg>
+                            </span>
+                            <span>Reports</span>
+                        </a>
+                        @if (canViewAuditLogs)
+                        {
+                            <a href="@Url.Action("Index", "AuditLogs")" class="nav-item @(currentController == "AuditLogs" ? "active" : "")">
+                                <span class="nav-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5V3Zm3 4h8V5H8v2Zm0 4h8V9H8v2Zm0 4h5v-2H8v2Zm8-1h2v2h-2v-2Zm0-4h2v2h-2v-2Z" /></svg>
+                                </span>
+                                <span>Audit Logs</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </nav>
+            <a href="@Url.Action("ChangePassword", "Account")" class="nav-item">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v2H4v12h16V10h-2V8a6 6 0 0 0-6-6Zm-4 8V8a4 4 0 0 1 8 0v2H8Z" /></svg>
+                </span>
+                <span>Change Password</span>
+            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                <button type="submit" class="nav-item logout-button">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 3h8v2H7v14h6v2H5V3Zm10.6 5.4L19.2 12l-3.6 3.6-1.4-1.4 1.2-1.2H10v-2h5.4l-1.2-1.2 1.4-1.4Z" /></svg>
+                    </span>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </aside>
+
+        <div class="content-shell min-w-0">
+            <header class="top-bar flex-wrap sm:flex-nowrap">
+                <button class="mobile-nav-button lg:hidden" type="button" aria-label="Open navigation" data-sidebar-toggle aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z" /></svg>
+                    <span>Menu</span>
+                </button>
+                @await Component.InvokeAsync("AdminDispatchNotifications")
+                <div class="user-indicator" aria-label="Signed in user">
+                    <span class="user-indicator-icon">@userInitial</span>
+                    <span class="user-indicator-text">
+                        <strong>@userName</strong>
+                        <small>@userRole · @assignedWarehouse</small>
+                    </span>
+                </div>
+            </header>
+            <main role="main" class="main-content px-3 sm:px-4 md:px-6 xl:px-8">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    }
+    <div class="modal fade app-details-modal" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="detailsModalTitle">Details</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="detailsModalBody">
+                    <div class="details-modal-loading">Loading details...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

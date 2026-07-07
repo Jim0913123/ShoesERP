@@ -1,0 +1,18 @@
+@model RedondoMvcapp.Models.Supplier
+
+@{
+    ViewData["Title"] = "Add Supplier";
+}
+
+<div class="page-title">
+    <h1>Add Supplier</h1>
+    <p>Create a supplier profile.</p>
+</div>
+
+<form asp-action="Create" method="post">
+    <partial name="_Form" model="Model" />
+    <button class="btn btn-primary" type="submit">Save Supplier</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

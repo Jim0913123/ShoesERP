@@ -1,0 +1,63 @@
+@model RedondoMvcapp.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<section class="login-page">
+    <div class="login-visual">
+        <div class="login-visual-mark">
+            <span class="login-visual-icon">
+                <img src="~/images/chupatos_cortez_logo.svg" alt="Chupatos Shoe Warehouse" />
+            </span>
+            <div>
+                <h1>CHUPATOS</h1>
+                <p>Warehouse Management System</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-panel">
+        <div class="login-copy">
+            <span>Welcome Back</span>
+            <h2>Sign In to Chupatos</h2>
+            <p>Enter your credentials to continue.</p>
+        </div>
+
+        <form asp-action="Login" method="post" class="login-form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            @if (TempData["SuccessMessage"] is string successMsg)
+            {
+                <div class="login-success">@successMsg</div>
+            }
+            <div asp-validation-summary="ModelOnly" class="login-error"></div>
+
+            <div>
+                <label asp-for="Username" class="form-label">Username</label>
+                <input asp-for="Username" class="form-control" autocomplete="username" placeholder="username" />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+
+            <div>
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <label class="login-check">
+                <input asp-for="RememberMe" />
+                <span>Remember me</span>
+            </label>
+
+            <div class="login-helper-link">
+                <a asp-action="ForgotPassword">Forgot password?</a>
+            </div>
+
+            <button class="btn btn-primary login-submit" type="submit">Login</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

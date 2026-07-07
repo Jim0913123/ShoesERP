@@ -1,0 +1,127 @@
+@model RedondoMvcapp.Models.PaginatedList<RedondoMvcapp.Models.AuditLog>
+
+@{
+    ViewData["Title"] = "Audit Logs";
+    var dateFrom = ViewData["DateFrom"] as string;
+    var dateTo = ViewData["DateTo"] as string;
+    var user = ViewData["User"] as string;
+    var actionType = ViewData["ActionType"] as string;
+    var module = ViewData["Module"] as string;
+    var warehouse = ViewData["Warehouse"] as string;
+    var actionTypes = ViewBag.ActionTypes as List<string> ?? [];
+    var modules = ViewBag.Modules as List<string> ?? [];
+    var warehouses = ViewBag.Warehouses as List<string> ?? [];
+}
+
+<div class="page-title page-title-actions">
+    <div>
+        <h1>Audit Logs</h1>
+        <p>Read-only system trail for user activity, record changes, and operational events.</p>
+    </div>
+</div>
+
+@if (ViewData["DateFilter"] is DateFilterViewModel auditDateFilter)
+{
+    @await Html.PartialAsync("_DateFilterBar", auditDateFilter)
+}
+
+<div class="table-filter-panel">
+    <form asp-action="Index" method="get" class="table-search-form audit-filter-form">
+        <div class="table-search-field">
+            <label class="form-label">User</label>
+            <input class="form-control" name="user" value="@user" placeholder="Username or user ID" />
+        </div>
+        <div class="table-search-field">
+            <label class="form-label">Action Type</label>
+            <select class="form-select" name="actionType">
+                <option value="">All actions</option>
+                @foreach (var value in actionTypes)
+                {
+                    <option value="@value" selected="@(value == actionType)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="table-search-field">
+            <label class="form-label">Module</label>
+            <select class="form-select" name="module">
+                <option value="">All modules</option>
+                @foreach (var value in modules)
+                {
+                    <option value="@value" selected="@(value == module)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="table-search-field">
+            <label class="form-label">Warehouse</label>
+            <select class="form-select" name="warehouse">
+                <option value="">All warehouses</option>
+                @foreach (var value in warehouses)
+                {
+                    <option value="@value" selected="@(value == warehouse)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="table-search-actions">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-secondary" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="data-table-container">
+    <div class="data-table-header">
+        <span class="data-table-title">System Audit Trail</span>
+    </div>
+    <div class="table-scroll">
+        <table class="data-table audit-log-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                    <th>Module</th>
+                    <th>Record</th>
+                    <th>Warehouse</th>
+                    <th>Old Value</th>
+                    <th>New Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model)
+                {
+                    <tr>
+                        <td>@log.Timestamp.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</td>
+                        <td><strong>@(log.UserName ?? "-")</strong></td>
+                        <td>@(log.UserRole ?? "-")</td>
+                        <td><span class="badge badge-active">@log.ActionType</span></td>
+                        <td>@log.Module</td>
+                        <td>@(log.RecordId ?? "-")</td>
+                        <td>@(log.Warehouse ?? "-")</td>
+                        <td><pre class="audit-json">@TrimJson(log.OldValue)</pre></td>
+                        <td><pre class="audit-json">@TrimJson(log.NewValue)</pre></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)
+
+@if (!Model.Any())
+{
+    <div class="empty-state mt-3">No audit logs matched the selected filters.</div>
+}
+
+@functions {
+    private static string TrimJson(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "-";
+        }
+
+        return value.Length <= 500 ? value : value[..500] + "...";
+    }
+}

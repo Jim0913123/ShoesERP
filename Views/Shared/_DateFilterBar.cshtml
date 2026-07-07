@@ -1,0 +1,62 @@
+@model DateFilterViewModel
+
+@{
+    var preservedQuery = new Dictionary<string, string?>();
+    foreach (var query in Context.Request.Query)
+    {
+        if (!string.Equals(query.Key, "quickFilter", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(query.Key, "dateFrom", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(query.Key, "dateTo", StringComparison.OrdinalIgnoreCase))
+        {
+            preservedQuery[query.Key] = query.Value.ToString();
+        }
+    }
+
+    var resetQuery = new Dictionary<string, string?>(preservedQuery);
+}
+
+<section class="date-filter-shell rounded-lg bg-white shadow-sm transition">
+    <form method="get" class="date-filter-form grid grid-cols-1 gap-3 md:grid-cols-[minmax(180px,1fr)_minmax(170px,220px)_minmax(150px,190px)_minmax(150px,190px)_auto] md:items-end" data-date-filter-form>
+        @foreach (var query in preservedQuery)
+        {
+            <input type="hidden" name="@query.Key" value="@query.Value" />
+        }
+
+        <div class="date-filter-current">
+            <span class="date-filter-kicker">Showing</span>
+            <strong>@Model.DisplayText</strong>
+            <small>@Model.DateFieldLabel</small>
+        </div>
+
+        <div>
+            <label class="form-label" for="quickFilter">Quick Filter</label>
+            <select id="quickFilter" name="quickFilter" class="form-control date-filter-input">
+                @foreach (var preset in DateFilterViewModel.Presets)
+                {
+                    <option value="@preset.Value" selected="@(preset.Value == Model.QuickFilter)">@preset.Label</option>
+                }
+            </select>
+        </div>
+
+        <div>
+            <label class="form-label" for="dateFrom">Start Date</label>
+            <input id="dateFrom" name="dateFrom" class="form-control date-filter-input" type="date" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div>
+            <label class="form-label" for="dateTo">End Date</label>
+            <input id="dateTo" name="dateTo" class="form-control date-filter-input" type="date" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="date-filter-actions grid grid-cols-1 gap-2 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3">
+            <button class="btn btn-primary w-full" type="submit">Apply</button>
+            <a class="btn btn-secondary w-full" asp-all-route-data="resetQuery">Reset</a>
+            <button class="btn btn-secondary w-full" type="button" data-date-filter-refresh>Refresh</button>
+        </div>
+
+        @if (!Model.IsValid)
+        {
+            <div class="date-filter-error md:col-span-5">@Model.ErrorMessage</div>
+        }
+    </form>
+</section>

@@ -1,0 +1,1207 @@
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (22ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (28ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      
+      IF EXISTS
+          (SELECT *
+           FROM [sys].[objects] o
+           WHERE [o].[type] = 'U'
+           AND [o].[is_ms_shipped] = 0
+           AND [o].[object_id] NOT IN (SELECT [ep].[major_id]
+              FROM [sys].[extended_properties] AS [ep]
+              WHERE [ep].[minor_id] = 0
+                  AND [ep].[class] = 1
+                  AND [ep].[name] = N'microsoft_database_tools_support'
+          )
+      )
+      SELECT 1 ELSE SELECT 0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      IF COL_LENGTH('Dispatches', 'StockLocationId') IS NULL
+    ALTER TABLE [Dispatches] ADD [StockLocationId] int NULL;
+
+IF COL_LENGTH('Dispatches', 'TrackingNumber') IS NULL
+    ALTER TABLE [Dispatches] ADD [TrackingNumber] nvarchar(40) NULL;
+
+IF COL_LENGTH('Dispatches', 'RecipientName') IS NULL
+    ALTER TABLE [Dispatches] ADD [RecipientName] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'RecipientContact') IS NULL
+    ALTER TABLE [Dispatches] ADD [RecipientContact] nvarchar(30) NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliveryAddress') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliveryAddress] nvarchar(240) NULL;
+
+IF COL_LENGTH('Dispatches', 'ServiceType') IS NULL
+    ALTER TABLE [Dispatches] ADD [ServiceType] nvarchar(40) NOT NULL CONSTRAINT DF_Dispatches_ServiceType DEFAULT 'Standard Delivery';
+
+IF COL_LENGTH('Dispatches', 'ShippingMethod') IS NULL
+    ALTER TABLE [Dispatches] ADD [ShippingMethod] nvarchar(40) NOT NULL CONSTRAINT DF_Dispatches_ShippingMethod DEFAULT 'Standard Shipping';
+
+IF COL_LENGTH('Dispatches', 'PaymentMode') IS NULL
+    ALTER TABLE [Dispatches] ADD [PaymentMode] nvarchar(40) NOT NULL CONSTRAINT DF_Dispatches_PaymentMode DEFAULT 'Prepaid';
+
+IF COL_LENGTH('Dispatches', 'CodAmount') IS NULL
+    ALTER TABLE [Dispatches] ADD [CodAmount] decimal(18,2) NOT NULL CONSTRAINT DF_Dispatches_CodAmount DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'LastScan') IS NULL
+    ALTER TABLE [Dispatches] ADD [LastScan] nvarchar(160) NOT NULL CONSTRAINT DF_Dispatches_LastScan DEFAULT 'Shipment awaiting scan';
+
+IF COL_LENGTH('Dispatches', 'EstimatedDeliveryDate') IS NULL
+    ALTER TABLE [Dispatches] ADD [EstimatedDeliveryDate] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'AssignedPicker') IS NULL
+    ALTER TABLE [Dispatches] ADD [AssignedPicker] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'AssignedPacker') IS NULL
+    ALTER TABLE [Dispatches] ADD [AssignedPacker] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'Barcode') IS NULL
+    ALTER TABLE [Dispatches] ADD [Barcode] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'IsPickConfirmed') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsPickConfirmed] bit NOT NULL CONSTRAINT DF_Dispatches_IsPickConfirmed DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PickAccuracyRate') IS NULL
+    ALTER TABLE [Dispatches] ADD [PickAccuracyRate] decimal(5,2) NOT NULL CONSTRAINT DF_Dispatches_PickAccuracyRate DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'IsPackingVerified') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsPackingVerified] bit NOT NULL CONSTRAINT DF_Dispatches_IsPackingVerified DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PackageWeightKg') IS NULL
+    ALTER TABLE [Dispatches] ADD [PackageWeightKg] decimal(10,2) NOT NULL CONSTRAINT DF_Dispatches_PackageWeightKg DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PackagingMaterials') IS NULL
+    ALTER TABLE [Dispatches] ADD [PackagingMaterials] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'PackingChecklist') IS NULL
+    ALTER TABLE [Dispatches] ADD [PackingChecklist] nvarchar(240) NULL;
+
+IF COL_LENGTH('Dispatches', 'IsLabelPrinted') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsLabelPrinted] bit NOT NULL CONSTRAINT DF_Dispatches_IsLabelPrinted DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'VehicleAssignment') IS NULL
+    ALTER TABLE [Dispatches] ADD [VehicleAssignment] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'DriverAssignment') IS NULL
+    ALTER TABLE [Dispatches] ADD [DriverAssignment] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'RoutePlan') IS NULL
+    ALTER TABLE [Dispatches] ADD [RoutePlan] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliverySchedule') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliverySchedule] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliveryNotes') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliveryNotes] nvarchar(240) NULL;
+
+IF COL_LENGTH('Dispatches', 'GpsLocation') IS NULL
+    ALTER TABLE [Dispatches] ADD [GpsLocation] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'CustomerNotification') IS NULL
+    ALTER TABLE [Dispatches] ADD [CustomerNotification] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'IsDeliveryConfirmed') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsDeliveryConfirmed] bit NOT NULL CONSTRAINT DF_Dispatches_IsDeliveryConfirmed DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'HasDigitalSignature') IS NULL
+    ALTER TABLE [Dispatches] ADD [HasDigitalSignature] bit NOT NULL CONSTRAINT DF_Dispatches_HasDigitalSignature DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PhotoProofReference') IS NULL
+    ALTER TABLE [Dispatches] ADD [PhotoProofReference] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliveryTimestamp') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliveryTimestamp] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'CustomerConfirmation') IS NULL
+    ALTER TABLE [Dispatches] ADD [CustomerConfirmation] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'ReturnReason') IS NULL
+    ALTER TABLE [Dispatches] ADD [ReturnReason] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'HasDamagedGoods') IS NULL
+    ALTER TABLE [Dispatches] ADD [HasDamagedGoods] bit NOT NULL CONSTRAINT DF_Dispatches_HasDamagedGoods DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'IsRestocked') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsRestocked] bit NOT NULL CONSTRAINT DF_Dispatches_IsRestocked DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'DispatchCost') IS NULL
+    ALTER TABLE [Dispatches] ADD [DispatchCost] decimal(18,2) NOT NULL CONSTRAINT DF_Dispatches_DispatchCost DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'ApprovedAt') IS NULL
+    ALTER TABLE [Dispatches] ADD [ApprovedAt] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'CancelledAt') IS NULL
+    ALTER TABLE [Dispatches] ADD [CancelledAt] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'IsStockReserved') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsStockReserved] bit NOT NULL CONSTRAINT DF_Dispatches_IsStockReserved DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'IsStockDeducted') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsStockDeducted] bit NOT NULL CONSTRAINT DF_Dispatches_IsStockDeducted DEFAULT 0;
+
+IF COL_LENGTH('Items', 'Barcode') IS NULL
+    ALTER TABLE [Items] ADD [Barcode] nvarchar(80) NOT NULL CONSTRAINT DF_Items_Barcode DEFAULT '';
+
+IF COL_LENGTH('Items', 'CurrentStockLocationId') IS NULL
+    ALTER TABLE [Items] ADD [CurrentStockLocationId] int NULL;
+
+IF COL_LENGTH('Items', 'LastMovementAt') IS NULL
+    ALTER TABLE [Items] ADD [LastMovementAt] datetime2 NULL;
+
+IF COL_LENGTH('Items', 'LastMovedBy') IS NULL
+    ALTER TABLE [Items] ADD [LastMovedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockLocations', 'Warehouse') IS NULL
+    ALTER TABLE [StockLocations] ADD [Warehouse] nvarchar(50) NOT NULL CONSTRAINT DF_StockLocations_Warehouse DEFAULT 'Warehouse A';
+
+IF COL_LENGTH('StockLocations', 'Aisle') IS NULL
+    ALTER TABLE [StockLocations] ADD [Aisle] nvarchar(50) NOT NULL CONSTRAINT DF_StockLocations_Aisle DEFAULT 'Aisle 01';
+
+IF COL_LENGTH('StockLocations', 'Capacity') IS NULL
+    ALTER TABLE [StockLocations] ADD [Capacity] int NOT NULL CONSTRAINT DF_StockLocations_Capacity DEFAULT 100;
+
+IF COL_LENGTH('StockMovements', 'PreviousStockLocationId') IS NULL
+    ALTER TABLE [StockMovements] ADD [PreviousStockLocationId] int NULL;
+
+IF COL_LENGTH('StockMovements', 'ExpectedStockLocationId') IS NULL
+    ALTER TABLE [StockMovements] ADD [ExpectedStockLocationId] int NULL;
+
+IF COL_LENGTH('StockMovements', 'ScanCode') IS NULL
+    ALTER TABLE [StockMovements] ADD [ScanCode] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockMovements', 'MovedBy') IS NULL
+    ALTER TABLE [StockMovements] ADD [MovedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockMovements', 'SourceType') IS NULL
+    ALTER TABLE [StockMovements] ADD [SourceType] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockMovements', 'DestinationRecipient') IS NULL
+    ALTER TABLE [StockMovements] ADD [DestinationRecipient] nvarchar(120) NULL;
+
+IF COL_LENGTH('StockMovements', 'IsMisplaced') IS NULL
+    ALTER TABLE [StockMovements] ADD [IsMisplaced] bit NOT NULL CONSTRAINT DF_StockMovements_IsMisplaced DEFAULT 0;
+
+IF COL_LENGTH('StockMovements', 'StockLocationId') IS NULL
+    ALTER TABLE [StockMovements] ADD [StockLocationId] int NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'AdjustmentNumber') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [AdjustmentNumber] nvarchar(40) NOT NULL CONSTRAINT DF_InventoryAdjustments_AdjustmentNumber DEFAULT '';
+
+IF COL_LENGTH('InventoryAdjustments', 'StockLocationId') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [StockLocationId] int NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'SystemQuantity') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [SystemQuantity] int NOT NULL CONSTRAINT DF_InventoryAdjustments_SystemQuantity DEFAULT 0;
+
+IF COL_LENGTH('InventoryAdjustments', 'PhysicalQuantity') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [PhysicalQuantity] int NOT NULL CONSTRAINT DF_InventoryAdjustments_PhysicalQuantity DEFAULT 0;
+
+IF COL_LENGTH('InventoryAdjustments', 'AdjustmentQuantity') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [AdjustmentQuantity] int NOT NULL CONSTRAINT DF_InventoryAdjustments_AdjustmentQuantity DEFAULT 0;
+
+IF COL_LENGTH('InventoryAdjustments', 'Remarks') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [Remarks] nvarchar(500) NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'Status') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [Status] nvarchar(30) NOT NULL CONSTRAINT DF_InventoryAdjustments_Status DEFAULT 'Approved';
+
+IF COL_LENGTH('InventoryAdjustments', 'CreatedBy') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [CreatedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'ApprovedBy') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [ApprovedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'ApprovedAt') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [ApprovedAt] datetime2 NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'CreatedAt') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [CreatedAt] datetime2 NOT NULL CONSTRAINT DF_InventoryAdjustments_CreatedAt DEFAULT SYSUTCDATETIME();
+
+IF COL_LENGTH('InventoryAdjustments', 'UpdatedAt') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [UpdatedAt] datetime2 NOT NULL CONSTRAINT DF_InventoryAdjustments_UpdatedAt DEFAULT SYSUTCDATETIME();
+
+IF OBJECT_ID('InventoryAdjustmentLogs', 'U') IS NULL
+    CREATE TABLE [InventoryAdjustmentLogs] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_InventoryAdjustmentLogs] PRIMARY KEY,
+        [AdjustmentId] int NOT NULL,
+        [Action] nvarchar(40) NOT NULL,
+        [OldValue] nvarchar(500) NULL,
+        [NewValue] nvarchar(500) NULL,
+        [UserId] nvarchar(80) NULL,
+        [Timestamp] datetime2 NOT NULL
+    );
+
+IF OBJECT_ID('CycleCounts', 'U') IS NULL
+    CREATE TABLE [CycleCounts] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CycleCounts] PRIMARY KEY,
+        [CountNumber] nvarchar(40) NOT NULL,
+        [Type] nvarchar(30) NOT NULL,
+        [Warehouse] nvarchar(80) NULL,
+        [StockLocationId] int NULL,
+        [ProductCategory] nvarchar(120) NULL,
+        [AssignedUsers] nvarchar(240) NULL,
+        [StartDate] datetime2 NOT NULL,
+        [DueDate] datetime2 NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [CreatedBy] nvarchar(80) NULL,
+        [ApprovedBy] nvarchar(80) NULL,
+        [ApprovedAt] datetime2 NULL,
+        [PostedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_CycleCounts_CountNumber' AND [object_id] = OBJECT_ID('CycleCounts'))
+    CREATE UNIQUE INDEX [IX_CycleCounts_CountNumber] ON [CycleCounts] ([CountNumber]);
+
+IF OBJECT_ID('CycleCountItems', 'U') IS NULL
+    CREATE TABLE [CycleCountItems] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CycleCountItems] PRIMARY KEY,
+        [CycleCountId] int NOT NULL,
+        [ItemId] int NOT NULL,
+        [StockLocationId] int NULL,
+        [SystemQuantity] int NOT NULL,
+        [PhysicalQuantity] int NULL,
+        [VarianceQuantity] int NOT NULL,
+        [VarianceCategory] nvarchar(30) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [Remarks] nvarchar(300) NULL,
+        [CountedBy] nvarchar(80) NULL,
+        [CountedAt] datetime2 NULL
+    );
+
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_CycleCountItems_CycleCountId_ItemId' AND [object_id] = OBJECT_ID('CycleCountItems'))
+    DROP INDEX [IX_CycleCountItems_CycleCountId_ItemId] ON [CycleCountItems];
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_CycleCountItems_CycleCountId_ItemId_StockLocationId' AND [object_id] = OBJECT_ID('CycleCountItems'))
+    CREATE UNIQUE INDEX [IX_CycleCountItems_CycleCountId_ItemId_StockLocationId] ON [CycleCountItems] ([CycleCountId], [ItemId], [StockLocationId]);
+
+IF OBJECT_ID('CycleCountLogs', 'U') IS NULL
+    CREATE TABLE [CycleCountLogs] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CycleCountLogs] PRIMARY KEY,
+        [CycleCountId] int NOT NULL,
+        [Action] nvarchar(50) NOT NULL,
+        [OldValue] nvarchar(500) NULL,
+        [NewValue] nvarchar(500) NULL,
+        [UserId] nvarchar(80) NULL,
+        [Timestamp] datetime2 NOT NULL
+    );
+
+IF OBJECT_ID('ItemStockLocations', 'U') IS NULL
+    CREATE TABLE [ItemStockLocations] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ItemStockLocations] PRIMARY KEY,
+        [ItemId] int NOT NULL,
+        [StockLocationId] int NOT NULL,
+        [Quantity] int NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_ItemStockLocations_ItemId_StockLocationId' AND [object_id] = OBJECT_ID('ItemStockLocations'))
+    CREATE UNIQUE INDEX [IX_ItemStockLocations_ItemId_StockLocationId] ON [ItemStockLocations] ([ItemId], [StockLocationId]);
+
+IF OBJECT_ID('AuditLogs', 'U') IS NULL
+    CREATE TABLE [AuditLogs] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_AuditLogs] PRIMARY KEY,
+        [UserId] nvarchar(80) NULL,
+        [UserName] nvarchar(80) NULL,
+        [UserRole] nvarchar(80) NULL,
+        [ActionType] nvarchar(40) NOT NULL,
+        [Module] nvarchar(80) NOT NULL,
+        [RecordId] nvarchar(80) NULL,
+        [Warehouse] nvarchar(80) NULL,
+        [OldValue] nvarchar(max) NULL,
+        [NewValue] nvarchar(max) NULL,
+        [Timestamp] datetime2 NOT NULL,
+        [IpAddress] nvarchar(80) NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_AuditLogs_Timestamp' AND [object_id] = OBJECT_ID('AuditLogs'))
+    CREATE INDEX [IX_AuditLogs_Timestamp] ON [AuditLogs] ([Timestamp]);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_AuditLogs_ActionType' AND [object_id] = OBJECT_ID('AuditLogs'))
+    CREATE INDEX [IX_AuditLogs_ActionType] ON [AuditLogs] ([ActionType]);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_AuditLogs_Module' AND [object_id] = OBJECT_ID('AuditLogs'))
+    CREATE INDEX [IX_AuditLogs_Module] ON [AuditLogs] ([Module]);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_AuditLogs_UserName' AND [object_id] = OBJECT_ID('AuditLogs'))
+    CREATE INDEX [IX_AuditLogs_UserName] ON [AuditLogs] ([UserName]);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_AuditLogs_Warehouse' AND [object_id] = OBJECT_ID('AuditLogs'))
+    CREATE INDEX [IX_AuditLogs_Warehouse] ON [AuditLogs] ([Warehouse]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      UPDATE [Dispatches]
+SET
+    [TrackingNumber] = COALESCE(REPLACE([TrackingNumber], 'LBC-', 'DSP-'), CONCAT('DSP-LEGACY-', FORMAT([Id], '000000'))),
+    [RecipientName] = COALESCE([RecipientName], 'Recipient pending'),
+    [RecipientContact] = COALESCE([RecipientContact], 'Contact pending'),
+    [DeliveryAddress] = COALESCE([DeliveryAddress], 'Address pending'),
+    [ServiceType] = CASE
+        WHEN [ServiceType] IS NULL THEN 'Standard Delivery'
+        WHEN [ServiceType] = 'LBC Regular' THEN 'Standard Delivery'
+        WHEN [ServiceType] = 'LBC Express' THEN 'Express Delivery'
+        WHEN [ServiceType] = 'LBC COP' THEN 'Customer Pickup'
+        WHEN [ServiceType] = 'LBC COD' THEN 'COD Delivery'
+        ELSE [ServiceType]
+    END,
+    [ShippingMethod] = COALESCE([ShippingMethod], 'Standard Shipping'),
+    [PaymentMode] = COALESCE([PaymentMode], 'Prepaid'),
+    [LastScan] = COALESCE([LastScan], 'Legacy dispatch ready for monitoring'),
+    [EstimatedDeliveryDate] = COALESCE([EstimatedDeliveryDate], DATEADD(day, 3, [DispatchDate])),
+    [Barcode] = COALESCE([Barcode], CONCAT('BC-', FORMAT([Id], '000000'))),
+    [PackingChecklist] = COALESCE([PackingChecklist], 'Item checked; box sealed; label ready'),
+    [CustomerNotification] = COALESCE([CustomerNotification], 'Dispatch status notification pending')
+WHERE
+    [TrackingNumber] IS NULL OR
+    [TrackingNumber] LIKE 'LBC-%' OR
+    [RecipientName] IS NULL OR
+    [RecipientContact] IS NULL OR
+    [DeliveryAddress] IS NULL OR
+    [ServiceType] IS NULL OR
+    [ServiceType] IN ('LBC Regular', 'LBC Express', 'LBC COP', 'LBC COD') OR
+    [ShippingMethod] IS NULL OR
+    [PaymentMode] IS NULL OR
+    [LastScan] IS NULL OR
+    [EstimatedDeliveryDate] IS NULL OR
+    [Barcode] IS NULL OR
+    [PackingChecklist] IS NULL OR
+    [CustomerNotification] IS NULL;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (32ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      UPDATE [Items]
+SET [Barcode] = CASE WHEN [Barcode] IS NULL OR [Barcode] = '' THEN CONCAT('BC-ITEM-', FORMAT([Id], '000000')) ELSE [Barcode] END
+WHERE [Barcode] IS NULL OR [Barcode] = '';
+
+UPDATE item
+SET
+    item.[CurrentStockLocationId] = latest.[StockLocationId],
+    item.[LastMovementAt] = latest.[MovementDate],
+    item.[LastMovedBy] = COALESCE(latest.[MovedBy], 'System')
+FROM [Items] item
+CROSS APPLY (
+    SELECT TOP 1 movement.[StockLocationId], movement.[MovementDate], movement.[MovedBy]
+    FROM [StockMovements] movement
+    WHERE movement.[ItemId] = item.[Id] AND movement.[StockLocationId] IS NOT NULL
+    ORDER BY movement.[MovementDate] DESC
+) latest
+WHERE item.[CurrentStockLocationId] IS NULL;
+
+UPDATE [StockMovements]
+SET [Type] = 'Dispatch'
+WHERE [Type] = 'Stock Out';
+
+UPDATE [InventoryAdjustments]
+SET
+    [AdjustmentNumber] = CASE WHEN [AdjustmentNumber] = '' THEN CONCAT('ADJ-LEGACY-', FORMAT([Id], '000000')) ELSE [AdjustmentNumber] END,
+    [PhysicalQuantity] = CASE WHEN [PhysicalQuantity] = 0 THEN [NewQuantity] ELSE [PhysicalQuantity] END,
+    [AdjustmentQuantity] = [PhysicalQuantity] - [SystemQuantity],
+    [CreatedAt] = COALESCE([CreatedAt], [AdjustmentDate]),
+    [UpdatedAt] = COALESCE([UpdatedAt], [AdjustmentDate])
+WHERE [AdjustmentNumber] = '' OR [PhysicalQuantity] = 0;
+
+INSERT INTO [ItemStockLocations] ([ItemId], [StockLocationId], [Quantity], [UpdatedAt])
+SELECT item.[Id], item.[CurrentStockLocationId], item.[Quantity], COALESCE(item.[LastMovementAt], SYSUTCDATETIME())
+FROM [Items] item
+WHERE item.[CurrentStockLocationId] IS NOT NULL
+    AND item.[Quantity] > 0
+    AND NOT EXISTS (
+        SELECT 1
+        FROM [ItemStockLocations] stock
+        WHERE stock.[ItemId] = item.[Id]
+            AND stock.[StockLocationId] = item.[CurrentStockLocationId]
+    );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (14ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (32ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] <= [i].[ReorderLevel]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@sample_SKU='?' (Size = 40)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[SKU] = @sample_SKU
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [StockLocations] AS [s]
+      WHERE [s].[Zone] LIKE N'Zone %' AND [s].[Rack] LIKE N'Rack %' AND [s].[Shelf] LIKE N'Shelf %' AND [s].[Bin] LIKE N'Bin %'
+      ORDER BY [s].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockLocations] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Suppliers] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (28ms) [Parameters=[@p1='?' (DbType = Int32), @p0='?' (DbType = Int32), @p3='?' (DbType = Int32), @p2='?' (DbType = Int32), @p5='?' (DbType = Int32), @p4='?' (DbType = Int32), @p7='?' (DbType = Int32), @p6='?' (DbType = Int32), @p9='?' (DbType = Int32), @p8='?' (DbType = Int32), @p11='?' (DbType = Int32), @p10='?' (DbType = Int32), @p13='?' (DbType = Int32), @p12='?' (DbType = Int32), @p15='?' (DbType = Int32), @p14='?' (DbType = Int32), @p17='?' (DbType = Int32), @p16='?' (DbType = Int32), @p19='?' (DbType = Int32), @p18='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SET NOCOUNT ON;
+      UPDATE [Items] SET [Quantity] = @p0
+      OUTPUT 1
+      WHERE [Id] = @p1;
+      UPDATE [Items] SET [Quantity] = @p2
+      OUTPUT 1
+      WHERE [Id] = @p3;
+      UPDATE [Items] SET [Quantity] = @p4
+      OUTPUT 1
+      WHERE [Id] = @p5;
+      UPDATE [Items] SET [Quantity] = @p6
+      OUTPUT 1
+      WHERE [Id] = @p7;
+      UPDATE [Items] SET [Quantity] = @p8
+      OUTPUT 1
+      WHERE [Id] = @p9;
+      UPDATE [Items] SET [Quantity] = @p10
+      OUTPUT 1
+      WHERE [Id] = @p11;
+      UPDATE [Items] SET [Quantity] = @p12
+      OUTPUT 1
+      WHERE [Id] = @p13;
+      UPDATE [Items] SET [Quantity] = @p14
+      OUTPUT 1
+      WHERE [Id] = @p15;
+      UPDATE [Items] SET [Quantity] = @p16
+      OUTPUT 1
+      WHERE [Id] = @p17;
+      UPDATE [Items] SET [Quantity] = @p18
+      OUTPUT 1
+      WHERE [Id] = @p19;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      ORDER BY [i].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [s].[Id], [s].[Address], [s].[ContactPerson], [s].[Email], [s].[Name], [s].[Phone], [s].[SuppliedItems]
+      FROM [Suppliers] AS [s]
+      ORDER BY [s].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [StockLocations] AS [s]
+      ORDER BY [s].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]
+              WHERE [s].[Reference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [ItemStockLocations] AS [i]) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[Quantity] > 0
+      ORDER BY [i].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [StockLocations] AS [s]
+      ORDER BY [s].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      ORDER BY [i].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [StockLocations] AS [s]
+      ORDER BY [s].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reference='?' (Size = 120)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [Dispatches] AS [d]
+              WHERE [d].[CustomerReference] = @reference) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      ORDER BY [i].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[@reason='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [InventoryAdjustments] AS [i]
+              WHERE [i].[Reason] = @reason) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (21ms) [Parameters=[@p0='?' (DbType = DateTime2), @p1='?' (Size = 80), @p2='?' (Size = 80), @p3='?' (Size = 80), @p4='?' (DbType = DateTime2), @p5='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p6='?' (Size = 120), @p7='?' (Size = 160), @p8='?' (Size = 120), @p9='?' (Size = 240), @p10='?' (Size = 240), @p11='?' (DbType = DateTime2), @p12='?' (Size = 40), @p13='?' (DbType = DateTime2), @p14='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p15='?' (DbType = DateTime2), @p16='?' (Size = 80), @p17='?' (DbType = DateTime2), @p18='?' (Size = 120), @p19='?' (DbType = Boolean), @p20='?' (DbType = Boolean), @p21='?' (DbType = Boolean), @p22='?' (DbType = Boolean), @p23='?' (DbType = Boolean), @p24='?' (DbType = Boolean), @p25='?' (DbType = Boolean), @p26='?' (DbType = Boolean), @p27='?' (DbType = Boolean), @p28='?' (DbType = Int32), @p29='?' (Size = 160), @p30='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p31='?' (Size = 120), @p32='?' (Size = 240), @p33='?' (Size = 40), @p34='?' (Size = 160), @p35='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p36='?' (DbType = Int32), @p37='?' (Size = 30), @p38='?' (Size = 120), @p39='?' (Size = 160), @p40='?' (Size = 160), @p41='?' (Size = 40), @p42='?' (Size = 40), @p43='?' (DbType = Int32), @p44='?' (Size = 40), @p45='?' (Size = 80), @p46='?' (DbType = DateTime2), @p47='?' (Size = 80), @p48='?' (Size = 80), @p49='?' (Size = 80), @p50='?' (DbType = DateTime2), @p51='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p52='?' (Size = 120), @p53='?' (Size = 160), @p54='?' (Size = 120), @p55='?' (Size = 240), @p56='?' (Size = 240), @p57='?' (DbType = DateTime2), @p58='?' (Size = 40), @p59='?' (DbType = DateTime2), @p60='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p61='?' (DbType = DateTime2), @p62='?' (Size = 80), @p63='?' (DbType = DateTime2), @p64='?' (Size = 120), @p65='?' (DbType = Boolean), @p66='?' (DbType = Boolean), @p67='?' (DbType = Boolean), @p68='?' (DbType = Boolean), @p69='?' (DbType = Boolean), @p70='?' (DbType = Boolean), @p71='?' (DbType = Boolean), @p72='?' (DbType = Boolean), @p73='?' (DbType = Boolean), @p74='?' (DbType = Int32), @p75='?' (Size = 160), @p76='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p77='?' (Size = 120), @p78='?' (Size = 240), @p79='?' (Size = 40), @p80='?' (Size = 160), @p81='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p82='?' (DbType = Int32), @p83='?' (Size = 30), @p84='?' (Size = 120), @p85='?' (Size = 160), @p86='?' (Size = 160), @p87='?' (Size = 40), @p88='?' (Size = 40), @p89='?' (DbType = Int32), @p90='?' (Size = 40), @p91='?' (Size = 80), @p92='?' (DbType = DateTime2), @p93='?' (Size = 80), @p94='?' (Size = 80), @p95='?' (Size = 80), @p96='?' (DbType = DateTime2), @p97='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p98='?' (Size = 120), @p99='?' (Size = 160), @p100='?' (Size = 120), @p101='?' (Size = 240), @p102='?' (Size = 240), @p103='?' (DbType = DateTime2), @p104='?' (Size = 40), @p105='?' (DbType = DateTime2), @p106='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p107='?' (DbType = DateTime2), @p108='?' (Size = 80), @p109='?' (DbType = DateTime2), @p110='?' (Size = 120), @p111='?' (DbType = Boolean), @p112='?' (DbType = Boolean), @p113='?' (DbType = Boolean), @p114='?' (DbType = Boolean), @p115='?' (DbType = Boolean), @p116='?' (DbType = Boolean), @p117='?' (DbType = Boolean), @p118='?' (DbType = Boolean), @p119='?' (DbType = Boolean), @p120='?' (DbType = Int32), @p121='?' (Size = 160), @p122='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p123='?' (Size = 120), @p124='?' (Size = 240), @p125='?' (Size = 40), @p126='?' (Size = 160), @p127='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p128='?' (DbType = Int32), @p129='?' (Size = 30), @p130='?' (Size = 120), @p131='?' (Size = 160), @p132='?' (Size = 160), @p133='?' (Size = 40), @p134='?' (Size = 40), @p135='?' (DbType = Int32), @p136='?' (Size = 40), @p137='?' (Size = 80), @p138='?' (DbType = DateTime2), @p139='?' (Size = 80), @p140='?' (Size = 80), @p141='?' (Size = 80), @p142='?' (DbType = DateTime2), @p143='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p144='?' (Size = 120), @p145='?' (Size = 160), @p146='?' (Size = 120), @p147='?' (Size = 240), @p148='?' (Size = 240), @p149='?' (DbType = DateTime2), @p150='?' (Size = 40), @p151='?' (DbType = DateTime2), @p152='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p153='?' (DbType = DateTime2), @p154='?' (Size = 80), @p155='?' (DbType = DateTime2), @p156='?' (Size = 120), @p157='?' (DbType = Boolean), @p158='?' (DbType = Boolean), @p159='?' (DbType = Boolean), @p160='?' (DbType = Boolean), @p161='?' (DbType = Boolean), @p162='?' (DbType = Boolean), @p163='?' (DbType = Boolean), @p164='?' (DbType = Boolean), @p165='?' (DbType = Boolean), @p166='?' (DbType = Int32), @p167='?' (Size = 160), @p168='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p169='?' (Size = 120), @p170='?' (Size = 240), @p171='?' (Size = 40), @p172='?' (Size = 160), @p173='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p174='?' (DbType = Int32), @p175='?' (Size = 30), @p176='?' (Size = 120), @p177='?' (Size = 160), @p178='?' (Size = 160), @p179='?' (Size = 40), @p180='?' (Size = 40), @p181='?' (DbType = Int32), @p182='?' (Size = 40), @p183='?' (Size = 80), @p184='?' (DbType = DateTime2), @p185='?' (Size = 80), @p186='?' (Size = 80), @p187='?' (Size = 80), @p188='?' (DbType = DateTime2), @p189='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p190='?' (Size = 120), @p191='?' (Size = 160), @p192='?' (Size = 120), @p193='?' (Size = 240), @p194='?' (Size = 240), @p195='?' (DbType = DateTime2), @p196='?' (Size = 40), @p197='?' (DbType = DateTime2), @p198='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p199='?' (DbType = DateTime2), @p200='?' (Size = 80), @p201='?' (DbType = DateTime2), @p202='?' (Size = 120), @p203='?' (DbType = Boolean), @p204='?' (DbType = Boolean), @p205='?' (DbType = Boolean), @p206='?' (DbType = Boolean), @p207='?' (DbType = Boolean), @p208='?' (DbType = Boolean), @p209='?' (DbType = Boolean), @p210='?' (DbType = Boolean), @p211='?' (DbType = Boolean), @p212='?' (DbType = Int32), @p213='?' (Size = 160), @p214='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p215='?' (Size = 120), @p216='?' (Size = 240), @p217='?' (Size = 40), @p218='?' (Size = 160), @p219='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p220='?' (DbType = Int32), @p221='?' (Size = 30), @p222='?' (Size = 120), @p223='?' (Size = 160), @p224='?' (Size = 160), @p225='?' (Size = 40), @p226='?' (Size = 40), @p227='?' (DbType = Int32), @p228='?' (Size = 40), @p229='?' (Size = 80), @p230='?' (DbType = DateTime2), @p231='?' (Size = 80), @p232='?' (Size = 80), @p233='?' (Size = 80), @p234='?' (DbType = DateTime2), @p235='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p236='?' (Size = 120), @p237='?' (Size = 160), @p238='?' (Size = 120), @p239='?' (Size = 240), @p240='?' (Size = 240), @p241='?' (DbType = DateTime2), @p242='?' (Size = 40), @p243='?' (DbType = DateTime2), @p244='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p245='?' (DbType = DateTime2), @p246='?' (Size = 80), @p247='?' (DbType = DateTime2), @p248='?' (Size = 120), @p249='?' (DbType = Boolean), @p250='?' (DbType = Boolean), @p251='?' (DbType = Boolean), @p252='?' (DbType = Boolean), @p253='?' (DbType = Boolean), @p254='?' (DbType = Boolean), @p255='?' (DbType = Boolean), @p256='?' (DbType = Boolean), @p257='?' (DbType = Boolean), @p258='?' (DbType = Int32), @p259='?' (Size = 160), @p260='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p261='?' (Size = 120), @p262='?' (Size = 240), @p263='?' (Size = 40), @p264='?' (Size = 160), @p265='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p266='?' (DbType = Int32), @p267='?' (Size = 30), @p268='?' (Size = 120), @p269='?' (Size = 160), @p270='?' (Size = 160), @p271='?' (Size = 40), @p272='?' (Size = 40), @p273='?' (DbType = Int32), @p274='?' (Size = 40), @p275='?' (Size = 80), @p276='?' (DbType = DateTime2), @p277='?' (Size = 80), @p278='?' (Size = 80), @p279='?' (Size = 80), @p280='?' (DbType = DateTime2), @p281='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p282='?' (Size = 120), @p283='?' (Size = 160), @p284='?' (Size = 120), @p285='?' (Size = 240), @p286='?' (Size = 240), @p287='?' (DbType = DateTime2), @p288='?' (Size = 40), @p289='?' (DbType = DateTime2), @p290='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p291='?' (DbType = DateTime2), @p292='?' (Size = 80), @p293='?' (DbType = DateTime2), @p294='?' (Size = 120), @p295='?' (DbType = Boolean), @p296='?' (DbType = Boolean), @p297='?' (DbType = Boolean), @p298='?' (DbType = Boolean), @p299='?' (DbType = Boolean), @p300='?' (DbType = Boolean), @p301='?' (DbType = Boolean), @p302='?' (DbType = Boolean), @p303='?' (DbType = Boolean), @p304='?' (DbType = Int32), @p305='?' (Size = 160), @p306='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p307='?' (Size = 120), @p308='?' (Size = 240), @p309='?' (Size = 40), @p310='?' (Size = 160), @p311='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p312='?' (DbType = Int32), @p313='?' (Size = 30), @p314='?' (Size = 120), @p315='?' (Size = 160), @p316='?' (Size = 160), @p317='?' (Size = 40), @p318='?' (Size = 40), @p319='?' (DbType = Int32), @p320='?' (Size = 40), @p321='?' (Size = 80), @p322='?' (DbType = DateTime2), @p323='?' (Size = 80), @p324='?' (Size = 80), @p325='?' (Size = 80), @p326='?' (DbType = DateTime2), @p327='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p328='?' (Size = 120), @p329='?' (Size = 160), @p330='?' (Size = 120), @p331='?' (Size = 240), @p332='?' (Size = 240), @p333='?' (DbType = DateTime2), @p334='?' (Size = 40), @p335='?' (DbType = DateTime2), @p336='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p337='?' (DbType = DateTime2), @p338='?' (Size = 80), @p339='?' (DbType = DateTime2), @p340='?' (Size = 120), @p341='?' (DbType = Boolean), @p342='?' (DbType = Boolean), @p343='?' (DbType = Boolean), @p344='?' (DbType = Boolean), @p345='?' (DbType = Boolean), @p346='?' (DbType = Boolean), @p347='?' (DbType = Boolean), @p348='?' (DbType = Boolean), @p349='?' (DbType = Boolean), @p350='?' (DbType = Int32), @p351='?' (Size = 160), @p352='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p353='?' (Size = 120), @p354='?' (Size = 240), @p355='?' (Size = 40), @p356='?' (Size = 160), @p357='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p358='?' (DbType = Int32), @p359='?' (Size = 30), @p360='?' (Size = 120), @p361='?' (Size = 160), @p362='?' (Size = 160), @p363='?' (Size = 40), @p364='?' (Size = 40), @p365='?' (DbType = Int32), @p366='?' (Size = 40), @p367='?' (Size = 80), @p368='?' (DbType = DateTime2), @p369='?' (Size = 80), @p370='?' (Size = 80), @p371='?' (Size = 80), @p372='?' (DbType = DateTime2), @p373='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p374='?' (Size = 120), @p375='?' (Size = 160), @p376='?' (Size = 120), @p377='?' (Size = 240), @p378='?' (Size = 240), @p379='?' (DbType = DateTime2), @p380='?' (Size = 40), @p381='?' (DbType = DateTime2), @p382='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p383='?' (DbType = DateTime2), @p384='?' (Size = 80), @p385='?' (DbType = DateTime2), @p386='?' (Size = 120), @p387='?' (DbType = Boolean), @p388='?' (DbType = Boolean), @p389='?' (DbType = Boolean), @p390='?' (DbType = Boolean), @p391='?' (DbType = Boolean), @p392='?' (DbType = Boolean), @p393='?' (DbType = Boolean), @p394='?' (DbType = Boolean), @p395='?' (DbType = Boolean), @p396='?' (DbType = Int32), @p397='?' (Size = 160), @p398='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p399='?' (Size = 120), @p400='?' (Size = 240), @p401='?' (Size = 40), @p402='?' (Size = 160), @p403='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p404='?' (DbType = Int32), @p405='?' (Size = 30), @p406='?' (Size = 120), @p407='?' (Size = 160), @p408='?' (Size = 160), @p409='?' (Size = 40), @p410='?' (Size = 40), @p411='?' (DbType = Int32), @p412='?' (Size = 40), @p413='?' (Size = 80), @p414='?' (DbType = DateTime2), @p415='?' (Size = 80), @p416='?' (Size = 80), @p417='?' (Size = 80), @p418='?' (DbType = DateTime2), @p419='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p420='?' (Size = 120), @p421='?' (Size = 160), @p422='?' (Size = 120), @p423='?' (Size = 240), @p424='?' (Size = 240), @p425='?' (DbType = DateTime2), @p426='?' (Size = 40), @p427='?' (DbType = DateTime2), @p428='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p429='?' (DbType = DateTime2), @p430='?' (Size = 80), @p431='?' (DbType = DateTime2), @p432='?' (Size = 120), @p433='?' (DbType = Boolean), @p434='?' (DbType = Boolean), @p435='?' (DbType = Boolean), @p436='?' (DbType = Boolean), @p437='?' (DbType = Boolean), @p438='?' (DbType = Boolean), @p439='?' (DbType = Boolean), @p440='?' (DbType = Boolean), @p441='?' (DbType = Boolean), @p442='?' (DbType = Int32), @p443='?' (Size = 160), @p444='?' (Precision = 10) (Scale = 2) (DbType = Decimal), @p445='?' (Size = 120), @p446='?' (Size = 240), @p447='?' (Size = 40), @p448='?' (Size = 160), @p449='?' (Precision = 5) (Scale = 2) (DbType = Decimal), @p450='?' (DbType = Int32), @p451='?' (Size = 30), @p452='?' (Size = 120), @p453='?' (Size = 160), @p454='?' (Size = 160), @p455='?' (Size = 40), @p456='?' (Size = 40), @p457='?' (DbType = Int32), @p458='?' (Size = 40), @p459='?' (Size = 80), @p460='?' (DbType = DateTime2), @p461='?' (Size = 40), @p462='?' (DbType = Int32), @p463='?' (DbType = DateTime2), @p464='?' (Size = 80), @p465='?' (DbType = DateTime2), @p466='?' (Size = 80), @p467='?' (DbType = Int32), @p468='?' (DbType = Int32), @p469='?' (DbType = Int32), @p470='?' (Size = 200), @p471='?' (Size = 500), @p472='?' (Size = 30), @p473='?' (DbType = Int32), @p474='?' (DbType = Int32), @p475='?' (Size = 40), @p476='?' (DbType = DateTime2), @p477='?' (DbType = DateTime2), @p478='?' (Size = 40), @p479='?' (DbType = Int32), @p480='?' (DbType = DateTime2), @p481='?' (Size = 80), @p482='?' (DbType = DateTime2), @p483='?' (Size = 80), @p484='?' (DbType = Int32), @p485='?' (DbType = Int32), @p486='?' (DbType = Int32), @p487='?' (Size = 200), @p488='?' (Size = 500), @p489='?' (Size = 30), @p490='?' (DbType = Int32), @p491='?' (DbType = Int32), @p492='?' (Size = 40), @p493='?' (DbType = DateTime2), @p494='?' (DbType = DateTime2), @p495='?' (Size = 40), @p496='?' (DbType = Int32), @p497='?' (DbType = DateTime2), @p498='?' (Size = 80), @p499='?' (DbType = DateTime2), @p500='?' (Size = 80), @p501='?' (DbType = Int32), @p502='?' (DbType = Int32), @p503='?' (DbType = Int32), @p504='?' (Size = 200), @p505='?' (Size = 500), @p506='?' (Size = 30), @p507='?' (DbType = Int32), @p508='?' (DbType = Int32), @p509='?' (Size = 40), @p510='?' (DbType = DateTime2), @p511='?' (DbType = DateTime2), @p512='?' (Size = 40), @p513='?' (DbType = Int32), @p514='?' (DbType = DateTime2), @p515='?' (Size = 80), @p516='?' (DbType = DateTime2), @p517='?' (Size = 80), @p518='?' (DbType = Int32), @p519='?' (DbType = Int32), @p520='?' (DbType = Int32), @p521='?' (Size = 200), @p522='?' (Size = 500), @p523='?' (Size = 30), @p524='?' (DbType = Int32), @p525='?' (DbType = Int32), @p526='?' (Size = 40), @p527='?' (DbType = DateTime2), @p528='?' (DbType = DateTime2), @p529='?' (Size = 40), @p530='?' (DbType = Int32), @p531='?' (DbType = DateTime2), @p532='?' (Size = 80), @p533='?' (DbType = DateTime2), @p534='?' (Size = 80), @p535='?' (DbType = Int32), @p536='?' (DbType = Int32), @p537='?' (DbType = Int32), @p538='?' (Size = 200), @p539='?' (Size = 500), @p540='?' (Size = 30), @p541='?' (DbType = Int32), @p542='?' (DbType = Int32), @p543='?' (Size = 40), @p544='?' (DbType = DateTime2), @p545='?' (DbType = DateTime2), @p546='?' (Size = 40), @p547='?' (DbType = Int32), @p548='?' (DbType = DateTime2), @p549='?' (Size = 80), @p550='?' (DbType = DateTime2), @p551='?' (Size = 80), @p552='?' (DbType = Int32), @p553='?' (DbType = Int32), @p554='?' (DbType = Int32), @p555='?' (Size = 200), @p556='?' (Size = 500), @p557='?' (Size = 30), @p558='?' (DbType = Int32), @p559='?' (DbType = Int32), @p560='?' (Size = 40), @p561='?' (DbType = DateTime2), @p562='?' (DbType = DateTime2), @p563='?' (Size = 40), @p564='?' (DbType = Int32), @p565='?' (DbType = DateTime2), @p566='?' (Size = 80), @p567='?' (DbType = DateTime2), @p568='?' (Size = 80), @p569='?' (DbType = Int32), @p570='?' (DbType = Int32), @p571='?' (DbType = Int32), @p572='?' (Size = 200), @p573='?' (Size = 500), @p574='?' (Size = 30), @p575='?' (DbType = Int32), @p576='?' (DbType = Int32), @p577='?' (Size = 40), @p578='?' (DbType = DateTime2), @p579='?' (DbType = DateTime2), @p580='?' (Size = 40), @p581='?' (DbType = Int32), @p582='?' (DbType = DateTime2), @p583='?' (Size = 80), @p584='?' (DbType = DateTime2), @p585='?' (Size = 80), @p586='?' (DbType = Int32), @p587='?' (DbType = Int32), @p588='?' (DbType = Int32), @p589='?' (Size = 200), @p590='?' (Size = 500), @p591='?' (Size = 30), @p592='?' (DbType = Int32), @p593='?' (DbType = Int32), @p594='?' (Size = 40), @p595='?' (DbType = DateTime2), @p596='?' (DbType = DateTime2), @p597='?' (Size = 40), @p598='?' (DbType = Int32), @p599='?' (DbType = DateTime2), @p600='?' (Size = 80), @p601='?' (DbType = DateTime2), @p602='?' (Size = 80), @p603='?' (DbType = Int32), @p604='?' (DbType = Int32), @p605='?' (DbType = Int32), @p606='?' (Size = 200), @p607='?' (Size = 500), @p608='?' (Size = 30), @p609='?' (DbType = Int32), @p610='?' (DbType = Int32), @p611='?' (Size = 40), @p612='?' (DbType = DateTime2), @p613='?' (DbType = DateTime2), @p614='?' (Size = 40), @p615='?' (DbType = Int32), @p616='?' (DbType = DateTime2), @p617='?' (Size = 80), @p618='?' (DbType = DateTime2), @p619='?' (Size = 80), @p620='?' (DbType = Int32), @p621='?' (DbType = Int32), @p622='?' (DbType = Int32), @p623='?' (Size = 200), @p624='?' (Size = 500), @p625='?' (Size = 30), @p626='?' (DbType = Int32), @p627='?' (DbType = Int32), @p628='?' (Size = 40), @p629='?' (DbType = DateTime2), @p630='?' (DbType = Int32), @p631='?' (DbType = Int32), @p632='?' (DbType = Int32), @p633='?' (DbType = DateTime2), @p634='?' (DbType = Int32), @p635='?' (DbType = Int32), @p636='?' (DbType = Int32), @p637='?' (DbType = DateTime2), @p638='?' (DbType = Int32), @p639='?' (DbType = Int32), @p640='?' (DbType = Int32), @p641='?' (DbType = DateTime2), @p642='?' (DbType = Int32), @p643='?' (DbType = Int32), @p644='?' (DbType = Int32), @p645='?' (DbType = DateTime2), @p646='?' (DbType = Int32), @p647='?' (DbType = Int32), @p648='?' (DbType = Int32), @p649='?' (DbType = DateTime2), @p650='?' (DbType = Int32), @p651='?' (DbType = Int32), @p652='?' (DbType = Int32), @p653='?' (DbType = DateTime2), @p654='?' (DbType = Int32), @p655='?' (DbType = Int32), @p656='?' (DbType = Int32), @p657='?' (DbType = DateTime2), @p658='?' (DbType = Int32), @p659='?' (DbType = Int32), @p660='?' (DbType = Int32), @p661='?' (DbType = DateTime2), @p662='?' (DbType = Int32), @p663='?' (DbType = Int32), @p664='?' (DbType = Int32), @p665='?' (DbType = DateTime2), @p666='?' (DbType = Int32), @p667='?' (DbType = Int32), @p668='?' (DbType = Int32), @p669='?' (DbType = DateTime2), @p673='?' (DbType = Int32), @p670='?' (DbType = Int32), @p671='?' (Size = 80), @p672='?' (DbType = DateTime2), @p677='?' (DbType = Int32), @p674='?' (DbType = Int32), @p675='?' (Size = 80), @p676='?' (DbType = DateTime2), @p681='?' (DbType = Int32), @p678='?' (DbType = Int32), @p679='?' (Size = 80), @p680='?' (DbType = DateTime2), @p685='?' (DbType = Int32), @p682='?' (DbType = Int32), @p683='?' (Size = 80), @p684='?' (DbType = DateTime2), @p689='?' (DbType = Int32), @p686='?' (DbType = Int32), @p687='?' (Size = 80), @p688='?' (DbType = DateTime2), @p693='?' (DbType = Int32), @p690='?' (DbType = Int32), @p691='?' (Size = 80), @p692='?' (DbType = DateTime2), @p697='?' (DbType = Int32), @p694='?' (DbType = Int32), @p695='?' (Size = 80), @p696='?' (DbType = DateTime2), @p701='?' (DbType = Int32), @p698='?' (DbType = Int32), @p699='?' (Size = 80), @p700='?' (DbType = DateTime2), @p705='?' (DbType = Int32), @p702='?' (DbType = Int32), @p703='?' (Size = 80), @p704='?' (DbType = DateTime2), @p709='?' (DbType = Int32), @p706='?' (DbType = Int32), @p707='?' (Size = 80), @p708='?' (DbType = DateTime2), @p710='?' (Size = 120), @p711='?' (DbType = Int32), @p712='?' (DbType = Boolean), @p713='?' (DbType = Int32), @p714='?' (Size = 80), @p715='?' (DbType = DateTime2), @p716='?' (DbType = Int32), @p717='?' (DbType = Int32), @p718='?' (Size = 120), @p719='?' (Size = 200), @p720='?' (Size = 80), @p721='?' (Size = 80), @p722='?' (DbType = Int32), @p723='?' (DbType = Int32), @p724='?' (Size = 30), @p725='?' (Size = 120), @p726='?' (DbType = Int32), @p727='?' (DbType = Boolean), @p728='?' (DbType = Int32), @p729='?' (Size = 80), @p730='?' (DbType = DateTime2), @p731='?' (DbType = Int32), @p732='?' (DbType = Int32), @p733='?' (Size = 120), @p734='?' (Size = 200), @p735='?' (Size = 80), @p736='?' (Size = 80), @p737='?' (DbType = Int32), @p738='?' (DbType = Int32), @p739='?' (Size = 30)], CommandType='Text', CommandTimeout='30']
+      SET NOCOUNT ON;
+      MERGE [Dispatches] USING (
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19, @p20, @p21, @p22, @p23, @p24, @p25, @p26, @p27, @p28, @p29, @p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37, @p38, @p39, @p40, @p41, @p42, @p43, @p44, @p45, 0),
+      (@p46, @p47, @p48, @p49, @p50, @p51, @p52, @p53, @p54, @p55, @p56, @p57, @p58, @p59, @p60, @p61, @p62, @p63, @p64, @p65, @p66, @p67, @p68, @p69, @p70, @p71, @p72, @p73, @p74, @p75, @p76, @p77, @p78, @p79, @p80, @p81, @p82, @p83, @p84, @p85, @p86, @p87, @p88, @p89, @p90, @p91, 1),
+      (@p92, @p93, @p94, @p95, @p96, @p97, @p98, @p99, @p100, @p101, @p102, @p103, @p104, @p105, @p106, @p107, @p108, @p109, @p110, @p111, @p112, @p113, @p114, @p115, @p116, @p117, @p118, @p119, @p120, @p121, @p122, @p123, @p124, @p125, @p126, @p127, @p128, @p129, @p130, @p131, @p132, @p133, @p134, @p135, @p136, @p137, 2),
+      (@p138, @p139, @p140, @p141, @p142, @p143, @p144, @p145, @p146, @p147, @p148, @p149, @p150, @p151, @p152, @p153, @p154, @p155, @p156, @p157, @p158, @p159, @p160, @p161, @p162, @p163, @p164, @p165, @p166, @p167, @p168, @p169, @p170, @p171, @p172, @p173, @p174, @p175, @p176, @p177, @p178, @p179, @p180, @p181, @p182, @p183, 3),
+      (@p184, @p185, @p186, @p187, @p188, @p189, @p190, @p191, @p192, @p193, @p194, @p195, @p196, @p197, @p198, @p199, @p200, @p201, @p202, @p203, @p204, @p205, @p206, @p207, @p208, @p209, @p210, @p211, @p212, @p213, @p214, @p215, @p216, @p217, @p218, @p219, @p220, @p221, @p222, @p223, @p224, @p225, @p226, @p227, @p228, @p229, 4),
+      (@p230, @p231, @p232, @p233, @p234, @p235, @p236, @p237, @p238, @p239, @p240, @p241, @p242, @p243, @p244, @p245, @p246, @p247, @p248, @p249, @p250, @p251, @p252, @p253, @p254, @p255, @p256, @p257, @p258, @p259, @p260, @p261, @p262, @p263, @p264, @p265, @p266, @p267, @p268, @p269, @p270, @p271, @p272, @p273, @p274, @p275, 5),
+      (@p276, @p277, @p278, @p279, @p280, @p281, @p282, @p283, @p284, @p285, @p286, @p287, @p288, @p289, @p290, @p291, @p292, @p293, @p294, @p295, @p296, @p297, @p298, @p299, @p300, @p301, @p302, @p303, @p304, @p305, @p306, @p307, @p308, @p309, @p310, @p311, @p312, @p313, @p314, @p315, @p316, @p317, @p318, @p319, @p320, @p321, 6),
+      (@p322, @p323, @p324, @p325, @p326, @p327, @p328, @p329, @p330, @p331, @p332, @p333, @p334, @p335, @p336, @p337, @p338, @p339, @p340, @p341, @p342, @p343, @p344, @p345, @p346, @p347, @p348, @p349, @p350, @p351, @p352, @p353, @p354, @p355, @p356, @p357, @p358, @p359, @p360, @p361, @p362, @p363, @p364, @p365, @p366, @p367, 7),
+      (@p368, @p369, @p370, @p371, @p372, @p373, @p374, @p375, @p376, @p377, @p378, @p379, @p380, @p381, @p382, @p383, @p384, @p385, @p386, @p387, @p388, @p389, @p390, @p391, @p392, @p393, @p394, @p395, @p396, @p397, @p398, @p399, @p400, @p401, @p402, @p403, @p404, @p405, @p406, @p407, @p408, @p409, @p410, @p411, @p412, @p413, 8),
+      (@p414, @p415, @p416, @p417, @p418, @p419, @p420, @p421, @p422, @p423, @p424, @p425, @p426, @p427, @p428, @p429, @p430, @p431, @p432, @p433, @p434, @p435, @p436, @p437, @p438, @p439, @p440, @p441, @p442, @p443, @p444, @p445, @p446, @p447, @p448, @p449, @p450, @p451, @p452, @p453, @p454, @p455, @p456, @p457, @p458, @p459, 9)) AS i ([ApprovedAt], [AssignedPacker], [AssignedPicker], [Barcode], [CancelledAt], [CodAmount], [CustomerConfirmation], [CustomerNotification], [CustomerReference], [DeliveryAddress], [DeliveryNotes], [DeliverySchedule], [DeliveryStatus], [DeliveryTimestamp], [DispatchCost], [DispatchDate], [DriverAssignment], [EstimatedDeliveryDate], [GpsLocation], [HasDamagedGoods], [HasDigitalSignature], [IsDeliveryConfirmed], [IsLabelPrinted], [IsPackingVerified], [IsPickConfirmed], [IsRestocked], [IsStockDeducted], [IsStockReserved], [ItemId], [LastScan], [PackageWeightKg], [PackagingMaterials], [PackingChecklist], [PaymentMode], [PhotoProofReference], [PickAccuracyRate], [Quantity], [RecipientContact], [RecipientName], [ReturnReason], [RoutePlan], [ServiceType], [ShippingMethod], [StockLocationId], [TrackingNumber], [VehicleAssignment], _Position) ON 1=0
+      WHEN NOT MATCHED THEN
+      INSERT ([ApprovedAt], [AssignedPacker], [AssignedPicker], [Barcode], [CancelledAt], [CodAmount], [CustomerConfirmation], [CustomerNotification], [CustomerReference], [DeliveryAddress], [DeliveryNotes], [DeliverySchedule], [DeliveryStatus], [DeliveryTimestamp], [DispatchCost], [DispatchDate], [DriverAssignment], [EstimatedDeliveryDate], [GpsLocation], [HasDamagedGoods], [HasDigitalSignature], [IsDeliveryConfirmed], [IsLabelPrinted], [IsPackingVerified], [IsPickConfirmed], [IsRestocked], [IsStockDeducted], [IsStockReserved], [ItemId], [LastScan], [PackageWeightKg], [PackagingMaterials], [PackingChecklist], [PaymentMode], [PhotoProofReference], [PickAccuracyRate], [Quantity], [RecipientContact], [RecipientName], [ReturnReason], [RoutePlan], [ServiceType], [ShippingMethod], [StockLocationId], [TrackingNumber], [VehicleAssignment])
+      VALUES (i.[ApprovedAt], i.[AssignedPacker], i.[AssignedPicker], i.[Barcode], i.[CancelledAt], i.[CodAmount], i.[CustomerConfirmation], i.[CustomerNotification], i.[CustomerReference], i.[DeliveryAddress], i.[DeliveryNotes], i.[DeliverySchedule], i.[DeliveryStatus], i.[DeliveryTimestamp], i.[DispatchCost], i.[DispatchDate], i.[DriverAssignment], i.[EstimatedDeliveryDate], i.[GpsLocation], i.[HasDamagedGoods], i.[HasDigitalSignature], i.[IsDeliveryConfirmed], i.[IsLabelPrinted], i.[IsPackingVerified], i.[IsPickConfirmed], i.[IsRestocked], i.[IsStockDeducted], i.[IsStockReserved], i.[ItemId], i.[LastScan], i.[PackageWeightKg], i.[PackagingMaterials], i.[PackingChecklist], i.[PaymentMode], i.[PhotoProofReference], i.[PickAccuracyRate], i.[Quantity], i.[RecipientContact], i.[RecipientName], i.[ReturnReason], i.[RoutePlan], i.[ServiceType], i.[ShippingMethod], i.[StockLocationId], i.[TrackingNumber], i.[VehicleAssignment])
+      OUTPUT INSERTED.[Id], i._Position;
+      MERGE [InventoryAdjustments] USING (
+      VALUES (@p460, @p461, @p462, @p463, @p464, @p465, @p466, @p467, @p468, @p469, @p470, @p471, @p472, @p473, @p474, @p475, @p476, 0),
+      (@p477, @p478, @p479, @p480, @p481, @p482, @p483, @p484, @p485, @p486, @p487, @p488, @p489, @p490, @p491, @p492, @p493, 1),
+      (@p494, @p495, @p496, @p497, @p498, @p499, @p500, @p501, @p502, @p503, @p504, @p505, @p506, @p507, @p508, @p509, @p510, 2),
+      (@p511, @p512, @p513, @p514, @p515, @p516, @p517, @p518, @p519, @p520, @p521, @p522, @p523, @p524, @p525, @p526, @p527, 3),
+      (@p528, @p529, @p530, @p531, @p532, @p533, @p534, @p535, @p536, @p537, @p538, @p539, @p540, @p541, @p542, @p543, @p544, 4),
+      (@p545, @p546, @p547, @p548, @p549, @p550, @p551, @p552, @p553, @p554, @p555, @p556, @p557, @p558, @p559, @p560, @p561, 5),
+      (@p562, @p563, @p564, @p565, @p566, @p567, @p568, @p569, @p570, @p571, @p572, @p573, @p574, @p575, @p576, @p577, @p578, 6),
+      (@p579, @p580, @p581, @p582, @p583, @p584, @p585, @p586, @p587, @p588, @p589, @p590, @p591, @p592, @p593, @p594, @p595, 7),
+      (@p596, @p597, @p598, @p599, @p600, @p601, @p602, @p603, @p604, @p605, @p606, @p607, @p608, @p609, @p610, @p611, @p612, 8),
+      (@p613, @p614, @p615, @p616, @p617, @p618, @p619, @p620, @p621, @p622, @p623, @p624, @p625, @p626, @p627, @p628, @p629, 9)) AS i ([AdjustmentDate], [AdjustmentNumber], [AdjustmentQuantity], [ApprovedAt], [ApprovedBy], [CreatedAt], [CreatedBy], [ItemId], [NewQuantity], [PhysicalQuantity], [Reason], [Remarks], [Status], [StockLocationId], [SystemQuantity], [Type], [UpdatedAt], _Position) ON 1=0
+      WHEN NOT MATCHED THEN
+      INSERT ([AdjustmentDate], [AdjustmentNumber], [AdjustmentQuantity], [ApprovedAt], [ApprovedBy], [CreatedAt], [CreatedBy], [ItemId], [NewQuantity], [PhysicalQuantity], [Reason], [Remarks], [Status], [StockLocationId], [SystemQuantity], [Type], [UpdatedAt])
+      VALUES (i.[AdjustmentDate], i.[AdjustmentNumber], i.[AdjustmentQuantity], i.[ApprovedAt], i.[ApprovedBy], i.[CreatedAt], i.[CreatedBy], i.[ItemId], i.[NewQuantity], i.[PhysicalQuantity], i.[Reason], i.[Remarks], i.[Status], i.[StockLocationId], i.[SystemQuantity], i.[Type], i.[UpdatedAt])
+      OUTPUT INSERTED.[Id], i._Position;
+      MERGE [ItemStockLocations] USING (
+      VALUES (@p630, @p631, @p632, @p633, 0),
+      (@p634, @p635, @p636, @p637, 1),
+      (@p638, @p639, @p640, @p641, 2),
+      (@p642, @p643, @p644, @p645, 3),
+      (@p646, @p647, @p648, @p649, 4),
+      (@p650, @p651, @p652, @p653, 5),
+      (@p654, @p655, @p656, @p657, 6),
+      (@p658, @p659, @p660, @p661, 7),
+      (@p662, @p663, @p664, @p665, 8),
+      (@p666, @p667, @p668, @p669, 9)) AS i ([ItemId], [Quantity], [StockLocationId], [UpdatedAt], _Position) ON 1=0
+      WHEN NOT MATCHED THEN
+      INSERT ([ItemId], [Quantity], [StockLocationId], [UpdatedAt])
+      VALUES (i.[ItemId], i.[Quantity], i.[StockLocationId], i.[UpdatedAt])
+      OUTPUT INSERTED.[Id], i._Position;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p670, [LastMovedBy] = @p671, [LastMovementAt] = @p672
+      OUTPUT 1
+      WHERE [Id] = @p673;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p674, [LastMovedBy] = @p675, [LastMovementAt] = @p676
+      OUTPUT 1
+      WHERE [Id] = @p677;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p678, [LastMovedBy] = @p679, [LastMovementAt] = @p680
+      OUTPUT 1
+      WHERE [Id] = @p681;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p682, [LastMovedBy] = @p683, [LastMovementAt] = @p684
+      OUTPUT 1
+      WHERE [Id] = @p685;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p686, [LastMovedBy] = @p687, [LastMovementAt] = @p688
+      OUTPUT 1
+      WHERE [Id] = @p689;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p690, [LastMovedBy] = @p691, [LastMovementAt] = @p692
+      OUTPUT 1
+      WHERE [Id] = @p693;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p694, [LastMovedBy] = @p695, [LastMovementAt] = @p696
+      OUTPUT 1
+      WHERE [Id] = @p697;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p698, [LastMovedBy] = @p699, [LastMovementAt] = @p700
+      OUTPUT 1
+      WHERE [Id] = @p701;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p702, [LastMovedBy] = @p703, [LastMovementAt] = @p704
+      OUTPUT 1
+      WHERE [Id] = @p705;
+      UPDATE [Items] SET [CurrentStockLocationId] = @p706, [LastMovedBy] = @p707, [LastMovementAt] = @p708
+      OUTPUT 1
+      WHERE [Id] = @p709;
+      MERGE [StockMovements] USING (
+      VALUES (@p710, @p711, @p712, @p713, @p714, @p715, @p716, @p717, @p718, @p719, @p720, @p721, @p722, @p723, @p724, 0),
+      (@p725, @p726, @p727, @p728, @p729, @p730, @p731, @p732, @p733, @p734, @p735, @p736, @p737, @p738, @p739, 1)) AS i ([DestinationRecipient], [ExpectedStockLocationId], [IsMisplaced], [ItemId], [MovedBy], [MovementDate], [PreviousStockLocationId], [Quantity], [Reference], [Remarks], [ScanCode], [SourceType], [StockLocationId], [SupplierId], [Type], _Position) ON 1=0
+      WHEN NOT MATCHED THEN
+      INSERT ([DestinationRecipient], [ExpectedStockLocationId], [IsMisplaced], [ItemId], [MovedBy], [MovementDate], [PreviousStockLocationId], [Quantity], [Reference], [Remarks], [ScanCode], [SourceType], [StockLocationId], [SupplierId], [Type])
+      VALUES (i.[DestinationRecipient], i.[ExpectedStockLocationId], i.[IsMisplaced], i.[ItemId], i.[MovedBy], i.[MovementDate], i.[PreviousStockLocationId], i.[Quantity], i.[Reference], i.[Remarks], i.[ScanCode], i.[SourceType], i.[StockLocationId], i.[SupplierId], i.[Type])
+      OUTPUT INSERTED.[Id], i._Position;
+fail: Microsoft.EntityFrameworkCore.Update[10000]
+      An exception occurred in the database while saving changes for context type 'RedondoMvcapp.Data.ApplicationDbContext'.
+      Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+       ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Cannot insert duplicate key row in object 'dbo.InventoryAdjustments' with unique index 'IX_InventoryAdjustments_AdjustmentNumber'. The duplicate key value is ().
+         at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+         at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+         at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+         at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+         at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+         at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+         at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+         at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+      ClientConnectionId:bc734a15-e276-4f58-8a27-492272ad9abd
+      Error Number:2601,State:1,Class:14
+         --- End of inner exception stack trace ---
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+      Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+       ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Cannot insert duplicate key row in object 'dbo.InventoryAdjustments' with unique index 'IX_InventoryAdjustments_AdjustmentNumber'. The duplicate key value is ().
+         at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+         at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+         at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+         at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+         at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+         at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+         at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+         at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+      ClientConnectionId:bc734a15-e276-4f58-8a27-492272ad9abd
+      Error Number:2601,State:1,Class:14
+         --- End of inner exception stack trace ---
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+Unhandled exception. Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Cannot insert duplicate key row in object 'dbo.InventoryAdjustments' with unique index 'IX_InventoryAdjustments_AdjustmentNumber'. The duplicate key value is ().
+   at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+   at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+ClientConnectionId:bc734a15-e276-4f58-8a27-492272ad9abd
+Error Number:2601,State:1,Class:14
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at RedondoMvcapp.Data.ApplicationDbContext.SaveChangesAsync(CancellationToken cancellationToken) in C:\Users\Rene\RedondoMvcapp\Data\ApplicationDbContext.cs:line 203
+   at RedondoMvcapp.Data.DatabaseSeeder.SeedAsync(ApplicationDbContext context) in C:\Users\Rene\RedondoMvcapp\Data\DatabaseSeeder.cs:line 20
+   at Program.<Main>$(String[] args) in C:\Users\Rene\RedondoMvcapp\Program.cs:line 491
+   at Program.<Main>(String[] args)

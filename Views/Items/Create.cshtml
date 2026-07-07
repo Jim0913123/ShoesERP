@@ -1,0 +1,46 @@
+@model RedondoMvcapp.Models.Item
+
+@{
+    ViewData["Title"] = "Add Item";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-4">
+    <div class="page-header-content">
+        <h1 class="h2 mb-1">Add New Item</h1>
+        <p class="mb-0">Create a new shoe item in your warehouse inventory</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <span>✓ Save Item</span>
+                </button>
+                <a class="btn btn-outline-secondary px-4" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">💡 Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="small mb-0" style="padding-left: 1.5rem;">
+                    <li class="mb-2">SKU should be unique for each product</li>
+                    <li class="mb-2">Set appropriate reorder levels</li>
+                    <li class="mb-2">Keep pricing up to date</li>
+                    <li>Mark items as Inactive if no longer in stock</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,377 @@
+@model RedondoMvcapp.Models.Dispatch
+
+@{
+    ViewData["Title"] = "Dispatch Tracking";
+    var trackingNumber = Model.TrackingNumber ?? Model.CustomerReference;
+    var assignedWarehouse = Model.StockLocation?.Warehouse ?? Model.StockLocation?.Zone ?? "Unassigned";
+    var lastUpdated = Model.DeliveryTimestamp ?? Model.CancelledAt ?? Model.ApprovedAt ?? Model.DispatchDate;
+    var recipientInitial = string.IsNullOrWhiteSpace(Model.RecipientName) ? "R" : Model.RecipientName[..1].ToUpperInvariant();
+    var statusPhotoFileName = string.IsNullOrWhiteSpace(Model.PhotoProofReference)
+        ? null
+        : System.IO.Path.GetFileName(Model.PhotoProofReference);
+    var canUpdateWorkflow = User.IsInRole(AppRoles.DispatchStaff) &&
+        Model.DeliveryStatus is Dispatch.ApprovedStatus or Dispatch.PickingStatus or Dispatch.PackingStatus or Dispatch.ReadyForDispatchStatus or Dispatch.InTransitStatus;
+    var canUploadStatusPhoto = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.DispatchStaff);
+    var workflowStatuses = new[]
+    {
+        Dispatch.PickingStatus,
+        Dispatch.PackingStatus,
+        Dispatch.ReadyForDispatchStatus,
+        Dispatch.InTransitStatus,
+        Dispatch.DeliveredStatus
+    };
+    var stages = new[]
+    {
+        Dispatch.PendingStatus,
+        Dispatch.ApprovedStatus,
+        Dispatch.PickingStatus,
+        Dispatch.PackingStatus,
+        Dispatch.ReadyForDispatchStatus,
+        Dispatch.InTransitStatus,
+        Dispatch.DeliveredStatus
+    };
+    var currentStageIndex = Array.IndexOf(stages, Model.DeliveryStatus);
+    var isClosedException = Model.DeliveryStatus is Dispatch.RejectedStatus or Dispatch.CancelledStatus or Dispatch.ReturnedStatus;
+    var progressIndex = isClosedException ? stages.Length - 1 : Math.Max(currentStageIndex, 0);
+    var stepTimes = new Dictionary<string, DateTime?>
+    {
+        [Dispatch.PendingStatus] = Model.DispatchDate,
+        [Dispatch.ApprovedStatus] = Model.ApprovedAt,
+        [Dispatch.PickingStatus] = Model.IsPickConfirmed ? lastUpdated : null,
+        [Dispatch.PackingStatus] = Model.IsPackingVerified ? lastUpdated : null,
+        [Dispatch.ReadyForDispatchStatus] = Model.DeliverySchedule,
+        [Dispatch.InTransitStatus] = Model.DeliveryStatus is Dispatch.InTransitStatus or Dispatch.DeliveredStatus ? lastUpdated : null,
+        [Dispatch.DeliveredStatus] = Model.DeliveryTimestamp
+    };
+    var timelineRows = new List<(string Status, string Detail, DateTime? When)>
+    {
+        (Dispatch.PendingStatus, "Dispatch request submitted and waiting for admin approval.", Model.DispatchDate),
+    };
+
+    if (Model.ApprovedAt is not null || Model.DeliveryStatus != Dispatch.PendingStatus)
+    {
+        timelineRows.Add((Dispatch.ApprovedStatus, "Dispatch request approved for warehouse processing.", Model.ApprovedAt));
+    }
+
+    if (Model.IsPickConfirmed || Model.DeliveryStatus is Dispatch.PickingStatus or Dispatch.PackingStatus or Dispatch.ReadyForDispatchStatus or Dispatch.InTransitStatus or Dispatch.DeliveredStatus)
+    {
+        timelineRows.Add((Dispatch.PickingStatus, $"Picking assigned to {Model.AssignedPicker ?? "warehouse staff"}.", null));
+    }
+
+    if (Model.IsPackingVerified || Model.DeliveryStatus is Dispatch.PackingStatus or Dispatch.ReadyForDispatchStatus or Dispatch.InTransitStatus or Dispatch.DeliveredStatus)
+    {
+        timelineRows.Add((Dispatch.PackingStatus, "Packing verification and label preparation completed.", null));
+    }
+
+    if (Model.DeliveryStatus is Dispatch.ReadyForDispatchStatus or Dispatch.InTransitStatus or Dispatch.DeliveredStatus)
+    {
+        timelineRows.Add((Dispatch.ReadyForDispatchStatus, "Package is ready for dispatch handoff.", Model.DeliverySchedule));
+    }
+
+    if (Model.DeliveryStatus is Dispatch.InTransitStatus or Dispatch.DeliveredStatus)
+    {
+        timelineRows.Add((Dispatch.InTransitStatus, $"Shipment is in transit with {Model.DriverAssignment ?? "assigned courier"}.", null));
+    }
+
+    if (Model.DeliveryStatus == Dispatch.DeliveredStatus)
+    {
+        timelineRows.Add((Dispatch.DeliveredStatus, Model.CustomerConfirmation ?? "Delivery confirmed by recipient.", Model.DeliveryTimestamp));
+    }
+    else if (isClosedException)
+    {
+        timelineRows.Add((Model.DeliveryStatus, Model.ReturnReason ?? Model.LastScan ?? "Dispatch request closed.", Model.CancelledAt));
+    }
+}
+
+@functions {
+    private static string ShortStage(string status)
+    {
+        return status == Dispatch.ReadyForDispatchStatus ? "Ready" : status;
+    }
+
+    private static string StepState(int index, int progressIndex, bool isClosedException, string currentStatus)
+    {
+        if (!isClosedException && index == progressIndex)
+        {
+            return "current";
+        }
+
+        return index < progressIndex || currentStatus == Dispatch.DeliveredStatus ? "complete" : "future";
+    }
+
+    private static string StatusTone(string status)
+    {
+        return status switch
+        {
+            Dispatch.DeliveredStatus => "success",
+            Dispatch.CancelledStatus or Dispatch.RejectedStatus or Dispatch.ReturnedStatus => "danger",
+            Dispatch.ReadyForDispatchStatus or Dispatch.InTransitStatus => "info",
+            Dispatch.ApprovedStatus or Dispatch.PickingStatus or Dispatch.PackingStatus => "warning",
+            _ => "pending"
+        };
+    }
+}
+
+<div class="dispatch-enterprise-details">
+    @if (TempData["Success"] is string successMessage)
+    {
+        <div class="alert alert-success">@successMessage</div>
+    }
+
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    <section class="dispatch-enterprise-header">
+        <div class="dispatch-enterprise-title">
+            <span class="dispatch-kicker">Dispatch record</span>
+            <h1>@trackingNumber</h1>
+            <p>@(Model.LastScan ?? "Waiting for tracking update")</p>
+        </div>
+        <div class="dispatch-enterprise-header-grid">
+            <div>
+                <span>Status</span>
+                <strong class="dispatch-status-pill dispatch-status-@StatusTone(Model.DeliveryStatus)">
+                    <span></span>@Model.DeliveryStatus
+                </strong>
+            </div>
+            <div>
+                <span>Assigned Warehouse</span>
+                <strong>@assignedWarehouse</strong>
+            </div>
+            <div>
+                <span>Created</span>
+                <strong>@Model.DispatchDate.ToLocalTime().ToString("MMM dd, yyyy")</strong>
+            </div>
+            <div>
+                <span>Priority</span>
+                <strong>Standard</strong>
+            </div>
+        </div>
+        @if (canUpdateWorkflow)
+        {
+            <form asp-action="UpdateStatus" method="post" class="dispatch-enterprise-status-form">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label for="deliveryStatus">Current Workflow</label>
+                <div>
+                    <select id="deliveryStatus" name="deliveryStatus" class="form-control" aria-label="Delivery status">
+                        @foreach (var status in workflowStatuses)
+                        {
+                            if (status == Model.DeliveryStatus)
+                            {
+                                <option value="@status" selected>@status</option>
+                            }
+                            else
+                            {
+                                <option value="@status">@status</option>
+                            }
+                        }
+                    </select>
+                    <button class="dispatch-enterprise-button dispatch-enterprise-button-primary" type="submit">Update Status</button>
+                </div>
+            </form>
+        }
+    </section>
+
+    <section class="dispatch-enterprise-card dispatch-progress-card">
+        <div class="dispatch-card-heading">
+            <div>
+                <span class="dispatch-kicker">Workflow</span>
+                <h2>@Model.DeliveryStatus</h2>
+            </div>
+            <span class="dispatch-muted">ETA @(Model.EstimatedDeliveryDate?.ToLocalTime().ToString("MMM dd, yyyy") ?? "not scheduled")</span>
+        </div>
+        <div class="dispatch-modern-stepper">
+            @for (var index = 0; index < stages.Length; index++)
+            {
+                var stage = stages[index];
+                var state = StepState(index, progressIndex, isClosedException, Model.DeliveryStatus);
+                var timestamp = stepTimes[stage];
+                <div class="dispatch-modern-step @state">
+                    <div class="dispatch-step-node">@(state == "complete" ? "✓" : (index + 1).ToString())</div>
+                    <strong>@ShortStage(stage)</strong>
+                    <small>@(timestamp?.ToLocalTime().ToString("MMM dd, h:mm tt") ?? "Pending")</small>
+                </div>
+            }
+        </div>
+    </section>
+
+    <div class="dispatch-enterprise-grid">
+        <div class="dispatch-enterprise-left">
+            <section class="dispatch-enterprise-card">
+                <div class="dispatch-card-heading">
+                    <div>
+                        <span class="dispatch-kicker">Shipment</span>
+                        <h2>Shipment Information</h2>
+                    </div>
+                </div>
+                <div class="dispatch-product-card">
+                    <div class="dispatch-product-image">
+                        <span>PKG</span>
+                    </div>
+                    <div class="dispatch-product-body">
+                        <h3>@(Model.Item?.Name ?? "Item unavailable")</h3>
+                        <div class="dispatch-product-meta">
+                            <span><i>SKU</i>@(Model.Item?.SKU ?? "No SKU")</span>
+                            <span><i>Barcode</i>@(Model.Barcode ?? "-")</span>
+                        </div>
+                        <div class="dispatch-metric-grid">
+                            <div><span>Quantity</span><strong>@Model.Quantity</strong></div>
+                            <div><span>Dispatch Cost</span><strong>@($"₱{Model.DispatchCost:N0}")</strong></div>
+                            <div><span>Shipping Service</span><strong>@(Model.ServiceType ?? "-")</strong></div>
+                            <div><span>Payment Method</span><strong>@(Model.PaymentMode ?? "-")</strong></div>
+                            <div><span>Warehouse</span><strong>@assignedWarehouse</strong></div>
+                            <div><span>Method</span><strong>@(Model.ShippingMethod ?? "-")</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="dispatch-enterprise-card">
+                <div class="dispatch-card-heading">
+                    <div>
+                        <span class="dispatch-kicker">Evidence</span>
+                        <h2>Status Photo</h2>
+                    </div>
+                    <span class="dispatch-muted">Proof for @Model.DeliveryStatus</span>
+                </div>
+                <div class="dispatch-upload-grid">
+                    <div class="dispatch-photo-preview">
+                        @if (!string.IsNullOrWhiteSpace(Model.PhotoProofReference))
+                        {
+                            <a href="@Model.PhotoProofReference" target="_blank" rel="noopener">
+                                <img src="@Model.PhotoProofReference" alt="Dispatch status photo for @trackingNumber" />
+                            </a>
+                        }
+                        else
+                        {
+                            <div>
+                                <span class="dispatch-upload-icon">CAM</span>
+                                <strong>No photo uploaded</strong>
+                                <small>Drop an image here or choose a file to add dispatch evidence.</small>
+                            </div>
+                        }
+                    </div>
+                    @if (canUploadStatusPhoto)
+                    {
+                        <form asp-action="UploadStatusPhoto" method="post" enctype="multipart/form-data" class="dispatch-upload-form">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <label class="dispatch-upload-zone">
+                                <span class="dispatch-upload-icon">UP</span>
+                                <strong>Drag & drop status photo</strong>
+                                <small>JPG, PNG, or WEBP up to 5 MB</small>
+                                <input type="file" name="statusPhoto" accept="image/png,image/jpeg,image/webp" required />
+                            </label>
+                            <div class="dispatch-file-meta">
+                                <div><span>File name</span><strong>@(statusPhotoFileName ?? "No file selected")</strong></div>
+                                <div><span>Upload time</span><strong>@(!string.IsNullOrWhiteSpace(Model.PhotoProofReference) ? "Saved on record" : "Not uploaded")</strong></div>
+                                <div><span>Uploaded by</span><strong>@(User.Identity?.Name ?? "Current user")</strong></div>
+                            </div>
+                            <button class="dispatch-enterprise-button dispatch-enterprise-button-primary" type="submit">Upload Photo</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="dispatch-file-meta">
+                            <div><span>File name</span><strong>@(statusPhotoFileName ?? "No file uploaded")</strong></div>
+                            <div><span>Upload time</span><strong>@(!string.IsNullOrWhiteSpace(Model.PhotoProofReference) ? "Saved on record" : "Not uploaded")</strong></div>
+                            <div><span>Uploaded by</span><strong>Restricted</strong></div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="dispatch-enterprise-card">
+                <div class="dispatch-card-heading">
+                    <div>
+                        <span class="dispatch-kicker">Activity</span>
+                        <h2>Order Timeline</h2>
+                    </div>
+                </div>
+                <div class="dispatch-enterprise-timeline">
+                    @for (var index = 0; index < timelineRows.Count; index++)
+                    {
+                        var row = timelineRows[index];
+                        <div class="dispatch-enterprise-timeline-row">
+                            <span>@(index + 1)</span>
+                            <div>
+                                <strong>@row.Status</strong>
+                                <p>@row.Detail</p>
+                                <small>@(row.When?.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") ?? "Time pending")</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <aside class="dispatch-enterprise-right">
+            <section class="dispatch-enterprise-card">
+                <div class="dispatch-card-heading">
+                    <div>
+                        <span class="dispatch-kicker">Customer</span>
+                        <h2>Recipient Information</h2>
+                    </div>
+                </div>
+                <div class="dispatch-recipient-profile">
+                    <span>@recipientInitial</span>
+                    <div>
+                        <strong>@(Model.RecipientName ?? "Recipient pending")</strong>
+                        <small>Customer ID @Model.CustomerReference</small>
+                    </div>
+                </div>
+                <div class="dispatch-info-list">
+                    <div><span>Phone Number</span><strong>@(Model.RecipientContact ?? "-")</strong></div>
+                    <div><span>Email</span><strong>Not provided</strong></div>
+                    <div><span>Notification</span><strong>@(Model.CustomerNotification ?? "Pending")</strong></div>
+                </div>
+            </section>
+
+            <section class="dispatch-enterprise-card">
+                <div class="dispatch-card-heading">
+                    <div>
+                        <span class="dispatch-kicker">Location</span>
+                        <h2>Delivery Address</h2>
+                    </div>
+                </div>
+                <div class="dispatch-address-block">
+                    <span>PIN</span>
+                    <p>@(Model.DeliveryAddress ?? "No address recorded")</p>
+                </div>
+                <div class="dispatch-info-list">
+                    <div><span>Warehouse Distance</span><strong>Not calculated</strong></div>
+                    <div><span>GPS Coordinates</span><strong>@(Model.GpsLocation ?? "Unavailable")</strong></div>
+                </div>
+                @if (string.IsNullOrWhiteSpace(Model.GpsLocation))
+                {
+                    <span class="dispatch-warning-pill">GPS unavailable</span>
+                }
+                else
+                {
+                    <a class="dispatch-enterprise-button dispatch-enterprise-button-outline" href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(Model.GpsLocation)" target="_blank" rel="noopener">Open Google Maps</a>
+                }
+            </section>
+
+            <section class="dispatch-enterprise-card">
+                <div class="dispatch-card-heading">
+                    <div>
+                        <span class="dispatch-kicker">Operations</span>
+                        <h2>Dispatch Information</h2>
+                    </div>
+                </div>
+                <div class="dispatch-info-list">
+                    <div><span>Warehouse</span><strong>@(Model.StockLocation?.FullName ?? assignedWarehouse)</strong></div>
+                    <div><span>Picker</span><strong>@(Model.AssignedPicker ?? "Unassigned")</strong></div>
+                    <div><span>Packer</span><strong>@(Model.AssignedPacker ?? "Unassigned")</strong></div>
+                    <div><span>Courier</span><strong>@(Model.DriverAssignment ?? "Unassigned")</strong></div>
+                    <div><span>Dispatch Date</span><strong>@Model.DispatchDate.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</strong></div>
+                    <div><span>Expected Delivery</span><strong>@(Model.EstimatedDeliveryDate?.ToLocalTime().ToString("MMM dd, yyyy") ?? "-")</strong></div>
+                    <div><span>Current Status</span><strong>@Model.DeliveryStatus</strong></div>
+                    <div><span>Created By</span><strong>Dispatch module</strong></div>
+                    <div><span>Last Updated</span><strong>@lastUpdated.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</strong></div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

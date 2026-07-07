@@ -1,0 +1,90 @@
+@model RedondoMvcapp.Models.InventoryAdjustment
+
+@{
+    ViewData["Title"] = "Adjustment Details";
+    var logs = ViewBag.Logs as List<InventoryAdjustmentLog> ?? [];
+    var canApprove = User.IsInRole(AppRoles.Admin);
+}
+
+<div class="page-title page-title-actions">
+    <div>
+        <a class="breadcrumb-link" asp-action="Index">Back to adjustments</a>
+        <h1>@Model.AdjustmentNumber</h1>
+        <p>@Model.Item?.Name · @Model.StockLocation?.FullName</p>
+    </div>
+    <span class="badge badge-info">@Model.Status</span>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-info">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="tracking-layout">
+    <section class="module-panel tracking-main-panel">
+        <div class="module-panel-header">
+            <div>
+                <h2>Adjustment Summary</h2>
+                <span>Quantity variance and approval details.</span>
+            </div>
+        </div>
+        <dl class="tracking-detail-grid">
+            <div><dt>SKU</dt><dd>@Model.Item?.SKU</dd></div>
+            <div><dt>System Qty</dt><dd>@Model.SystemQuantity</dd></div>
+            <div><dt>Physical Qty</dt><dd>@Model.PhysicalQuantity</dd></div>
+            <div><dt>Difference</dt><dd>@Model.AdjustmentQuantity.ToString("+#;-#;0")</dd></div>
+            <div><dt>Type</dt><dd>@Model.Type</dd></div>
+            <div><dt>Reason</dt><dd>@Model.Reason</dd></div>
+            <div><dt>Created By</dt><dd>@Model.CreatedBy</dd></div>
+            <div><dt>Approved By</dt><dd>@(Model.ApprovedBy ?? "-")</dd></div>
+        </dl>
+        @if (canApprove && Model.Status == InventoryAdjustment.PendingApprovalStatus)
+        {
+            <div class="dispatch-inline-actions mt-3">
+                <form asp-action="Approve" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button class="btn btn-primary" type="submit">Approve</button>
+                </form>
+                <form asp-action="Reject" method="post" class="dispatch-status-form">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input class="form-control" name="rejectionReason" placeholder="Rejection reason" />
+                    <button class="btn btn-danger-soft" type="submit">Reject</button>
+                </form>
+            </div>
+        }
+    </section>
+    <aside class="tracking-side">
+        <section class="module-panel">
+            <div class="tracking-card-title">Audit Fields</div>
+            <p class="tracking-address">Created @Model.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</p>
+            <p class="tracking-address">Updated @Model.UpdatedAt.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</p>
+            <small>Approved at @(Model.ApprovedAt?.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") ?? "-")</small>
+        </section>
+    </aside>
+</div>
+
+<section class="module-panel tracking-timeline-panel">
+    <div class="module-panel-header">
+        <div>
+            <h2>Immutable Audit Trail</h2>
+            <span>Adjustment logs cannot be edited or deleted.</span>
+        </div>
+    </div>
+    <div class="tracking-timeline">
+        @foreach (var log in logs)
+        {
+            <div class="tracking-timeline-row">
+                <span class="tracking-timeline-index">@log.Id</span>
+                <div>
+                    <strong>@log.Action</strong>
+                    <span>@(log.OldValue ?? "-") → @(log.NewValue ?? "-")</span>
+                    <small>@log.UserId · @log.Timestamp.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</small>
+                </div>
+            </div>
+        }
+    </div>
+</section>

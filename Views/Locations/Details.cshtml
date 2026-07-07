@@ -1,0 +1,29 @@
+@model RedondoMvcapp.Models.StockLocation
+
+@{
+    ViewData["Title"] = "Location Details";
+}
+
+<div class="page-title page-title-actions">
+    <div>
+        <a class="breadcrumb-link" asp-action="Index">Back to locations</a>
+        <h1>@Model.FullName</h1>
+        <p>Warehouse place details and storage capacity.</p>
+    </div>
+    <span class="badge badge-active">@Model.Status</span>
+</div>
+
+<section class="module-panel">
+    <div class="module-panel-header">
+        <div>
+            <h2>Location Summary</h2>
+            <span>Warehouse, place, capacity, and status.</span>
+        </div>
+    </div>
+    <dl class="tracking-detail-grid">
+        <div><dt>Warehouse</dt><dd>@Model.Warehouse</dd></div>
+        <div><dt>Place</dt><dd>@Model.Zone</dd></div>
+        <div><dt>Capacity</dt><dd>@Model.Capacity</dd></div>
+        <div><dt>Status</dt><dd>@Model.Status</dd></div>
+    </dl>
+</section>

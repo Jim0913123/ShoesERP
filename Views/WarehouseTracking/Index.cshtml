@@ -1,0 +1,124 @@
+@model RedondoMvcapp.Models.WarehouseTrackingViewModel
+
+@{
+    ViewData["Title"] = "Warehouse Tracking";
+    var totalLocations = Model.Locations.Count;
+    var fullLocations = Model.Locations.Count(location => location.AvailableQuantity == 0 || location.Location.Status == "Full");
+    var availableLocations = Model.Locations.Count(location => location.AvailableQuantity > 0 && location.Location.Status == "Active");
+}
+
+<div class="page-title page-title-actions flex flex-col lg:flex-row lg:items-end">
+    <div>
+        <h1>Warehouse Location Tracking</h1>
+        <p>Locate items by SKU, barcode, or name and monitor warehouse locations.</p>
+    </div>
+    <a class="btn btn-primary w-full sm:w-auto" asp-controller="Stock" asp-action="Create">Scan Movement</a>
+</div>
+
+<div class="dispatch-monitor-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+    <div class="dispatch-monitor-card dispatch-monitor-card-primary">
+        <span>Tracked Items</span>
+        <strong>@Model.Items.TotalCount</strong>
+        <small>Matching current search</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Locations</span>
+        <strong>@totalLocations</strong>
+        <small>Warehouse storage spaces</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Available Spaces</span>
+        <strong>@availableLocations</strong>
+        <small>Ready for storage</small>
+    </div>
+</div>
+
+<div class="table-filter-panel">
+    <form asp-action="Index" method="get" class="table-search-form grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <div class="table-search-field">
+            <label class="form-label">Locate Item</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Enter SKU, barcode, RFID, QR code, or item name..." />
+        </div>
+        <div class="table-search-actions grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button class="btn btn-primary w-full" type="submit">Locate</button>
+            <a class="btn btn-secondary w-full" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="data-table-container">
+    <div class="data-table-header">
+        <span class="data-table-title">Real-Time Inventory Visibility</span>
+    </div>
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>SKU</th>
+                    <th>Barcode</th>
+                    <th>Quantity</th>
+                    <th>Current Location</th>
+                    <th>Warehouse Stock</th>
+                    <th>Last Movement</th>
+                    <th>User Who Moved</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@item.Name</strong></td>
+                        <td>@item.SKU</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Barcode) ? "-" : item.Barcode)</td>
+                        <td>@item.Quantity</td>
+                        <td>@(item.CurrentStockLocation?.FullName ?? "Unassigned")</td>
+                        <td>
+                            @if (Model.ItemLocationStocks.TryGetValue(item.Id, out var locationStocks) && locationStocks.Count > 0)
+                            {
+                                foreach (var stock in locationStocks)
+                                {
+                                    <div>@stock.LocationName: <strong>@stock.Quantity</strong></div>
+                                }
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td>
+                        <td>@(item.LastMovementAt?.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") ?? "-")</td>
+                        <td>@(item.LastMovedBy ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model.Items)
+
+<section class="warehouse-map-section">
+    <div class="module-panel-header">
+        <div>
+            <h2>Warehouse Map</h2>
+            <span>Available storage spaces are highlighted by utilization level.</span>
+        </div>
+    </div>
+    <div class="warehouse-map-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach (var location in Model.Locations)
+        {
+            var utilizationClass = location.UtilizationPercent >= 100 ? "full" : location.UtilizationPercent >= 75 ? "high" : location.UtilizationPercent >= 40 ? "medium" : "open";
+            <div class="warehouse-map-card @utilizationClass">
+                <div>
+                    <strong>@location.Location.Warehouse</strong>
+                    <span>@location.Location.Zone</span>
+                    <small>@location.Location.Status</small>
+                </div>
+                <div class="warehouse-utilization">
+                    <span style="width: @Math.Min(100, location.UtilizationPercent)%"></span>
+                </div>
+                <small>@location.UsedQuantity / @location.Location.Capacity used | @location.AvailableQuantity available</small>
+            </div>
+        }
+    </div>
+</section>

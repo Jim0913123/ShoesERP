@@ -1,0 +1,214 @@
+@model RedondoMvcapp.Models.Dispatch
+
+@{
+    ViewData["Title"] = "Edit Dispatch";
+}
+
+<div class="page-title">
+    <h1>Edit Dispatch Order</h1>
+    <p>Update order details, workflow status, picking, packing, delivery tracking, POD, and returns.</p>
+</div>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="DispatchDate" />
+    <input type="hidden" asp-for="ApprovedAt" />
+    <input type="hidden" asp-for="CancelledAt" />
+    <input type="hidden" asp-for="IsStockReserved" />
+    <input type="hidden" asp-for="IsStockDeducted" />
+
+    <div class="module-panel">
+        <div class="module-panel-header">
+            <div>
+                <h2>Dispatch Order Management</h2>
+                <span>Edit order, status, customer, service, inventory, and schedule details.</span>
+            </div>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="CustomerReference" class="form-label"></label>
+                <input asp-for="CustomerReference" class="form-control" />
+                <span asp-validation-for="CustomerReference" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TrackingNumber" class="form-label"></label>
+                <input asp-for="TrackingNumber" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DeliveryStatus" class="form-label"></label>
+                <select asp-for="DeliveryStatus" asp-items="ViewBag.Statuses" class="form-control"></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ItemId" class="form-label">Item</label>
+                <select asp-for="ItemId" asp-items="ViewBag.Items" class="form-control"></select>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Quantity" class="form-label"></label>
+                <input asp-for="Quantity" class="form-control" type="number" min="1" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="StockLocationId" class="form-label"></label>
+                <select asp-for="StockLocationId" asp-items="ViewBag.StockLocations" class="form-control"></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="RecipientName" class="form-label"></label>
+                <input asp-for="RecipientName" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="RecipientContact" class="form-label"></label>
+                <input asp-for="RecipientContact" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EstimatedDeliveryDate" class="form-label"></label>
+                <input asp-for="EstimatedDeliveryDate" class="form-control" type="date" />
+            </div>
+            <div class="col-md-8">
+                <label asp-for="DeliveryAddress" class="form-label"></label>
+                <input asp-for="DeliveryAddress" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label asp-for="ServiceType" class="form-label"></label>
+                <select asp-for="ServiceType" asp-items="ViewBag.ServiceTypes" class="form-control"></select>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="ShippingMethod" class="form-label"></label>
+                <select asp-for="ShippingMethod" asp-items="ViewBag.ShippingMethods" class="form-control"></select>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="PaymentMode" class="form-label"></label>
+                <select asp-for="PaymentMode" asp-items="ViewBag.PaymentModes" class="form-control"></select>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="CodAmount" class="form-label"></label>
+                <input asp-for="CodAmount" class="form-control" type="number" min="0" step="0.01" />
+            </div>
+            <div class="col-md-10">
+                <label asp-for="LastScan" class="form-label"></label>
+                <input asp-for="LastScan" class="form-control" />
+            </div>
+        </div>
+    </div>
+
+    <div class="module-panel">
+        <div class="module-panel-header">
+            <div>
+                <h2>Picking and Packing</h2>
+                <span>Picker, barcode, pick confirmation, packing verification, materials, checklist, and label printing.</span>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="AssignedPicker" class="form-label"></label>
+                <select asp-for="AssignedPicker" asp-items="ViewBag.Pickers" class="form-control">
+                    <option value="">Select picker</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="AssignedPacker" class="form-label"></label>
+                <select asp-for="AssignedPacker" asp-items="ViewBag.Packers" class="form-control">
+                    <option value="">Select packer</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Barcode" class="form-label"></label>
+                <input asp-for="Barcode" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="PickAccuracyRate" class="form-label"></label>
+                <input asp-for="PickAccuracyRate" class="form-control" type="number" min="0" max="100" step="0.01" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="PackageWeightKg" class="form-label"></label>
+                <input asp-for="PackageWeightKg" class="form-control" type="number" min="0" step="0.01" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PackagingMaterials" class="form-label"></label>
+                <input asp-for="PackagingMaterials" class="form-control" />
+            </div>
+            <div class="col-md-5">
+                <label asp-for="PackingChecklist" class="form-label"></label>
+                <input asp-for="PackingChecklist" class="form-control" />
+            </div>
+            <div class="col-md-12 form-check-row form-check-row-group form-check-row-inline">
+                <label class="login-check"><input asp-for="IsPickConfirmed" /><span>Pick confirmed</span></label>
+                <label class="login-check"><input asp-for="IsPackingVerified" /><span>Packing verified</span></label>
+                <label class="login-check"><input asp-for="IsLabelPrinted" /><span>Label printed</span></label>
+            </div>
+        </div>
+    </div>
+
+    <div class="module-panel">
+        <div class="module-panel-header">
+            <div>
+                <h2>Delivery Tracking, POD, and Returns</h2>
+                <span>Vehicle, driver, route, schedule, GPS, notifications, proof of delivery, and returned goods processing.</span>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="VehicleAssignment" class="form-label"></label>
+                <select asp-for="VehicleAssignment" asp-items="ViewBag.Vehicles" class="form-control">
+                    <option value="">Select vehicle</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DriverAssignment" class="form-label"></label>
+                <select asp-for="DriverAssignment" asp-items="ViewBag.Drivers" class="form-control">
+                    <option value="">Select driver</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DeliverySchedule" class="form-label"></label>
+                <input asp-for="DeliverySchedule" class="form-control" type="datetime-local" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DispatchCost" class="form-label"></label>
+                <input asp-for="DispatchCost" class="form-control" type="number" min="0" step="0.01" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="RoutePlan" class="form-label"></label>
+                <input asp-for="RoutePlan" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="GpsLocation" class="form-label"></label>
+                <input asp-for="GpsLocation" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CustomerNotification" class="form-label"></label>
+                <input asp-for="CustomerNotification" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DeliveryNotes" class="form-label"></label>
+                <input asp-for="DeliveryNotes" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PhotoProofReference" class="form-label"></label>
+                <input asp-for="PhotoProofReference" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DeliveryTimestamp" class="form-label"></label>
+                <input asp-for="DeliveryTimestamp" class="form-control" type="datetime-local" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CustomerConfirmation" class="form-label"></label>
+                <input asp-for="CustomerConfirmation" class="form-control" />
+            </div>
+            <div class="col-md-8">
+                <label asp-for="ReturnReason" class="form-label"></label>
+                <input asp-for="ReturnReason" class="form-control" />
+            </div>
+            <div class="col-md-4 form-check-row form-check-row-group">
+                <label class="login-check"><input asp-for="IsDeliveryConfirmed" /><span>Delivery confirmed</span></label>
+                <label class="login-check"><input asp-for="HasDigitalSignature" /><span>Digital signature</span></label>
+                <label class="login-check"><input asp-for="HasDamagedGoods" /><span>Damaged goods</span></label>
+                <label class="login-check"><input asp-for="IsRestocked" /><span>Restocked</span></label>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Save Changes</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

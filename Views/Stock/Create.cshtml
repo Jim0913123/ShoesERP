@@ -1,0 +1,69 @@
+@model RedondoMvcapp.Models.StockMovement
+
+@{
+    ViewData["Title"] = "Record Stock In";
+}
+
+<div class="page-title">
+    <h1>Record Stock In</h1>
+    <p>Receive inventory into a warehouse location from supplier deliveries, purchase orders, returns, or initial setup.</p>
+</div>
+
+<form asp-action="Create" method="post">
+    <div class="module-panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="ItemId" class="form-label">Item</label>
+                <select asp-for="ItemId" asp-items="ViewBag.Items" class="form-control">
+                    <option value="">Select item</option>
+                </select>
+                <span asp-validation-for="ItemId" class="text-danger"></span>
+            </div>
+            <input type="hidden" asp-for="Type" value="Stock In" />
+            <div class="col-md-2">
+                <label asp-for="Quantity" class="form-label"></label>
+                <input asp-for="Quantity" class="form-control" type="number" min="1" />
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="SupplierId" class="form-label">Supplier</label>
+                <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-control">
+                    <option value="">No supplier</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="SourceType" class="form-label"></label>
+                <select asp-for="SourceType" asp-items="ViewBag.StockInSources" class="form-control">
+                    <option value="">Select Stock In source</option>
+                </select>
+                <span asp-validation-for="SourceType" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="StockLocationId" class="form-label"></label>
+                <select asp-for="StockLocationId" asp-items="ViewBag.StockLocations" class="form-control">
+                    <option value="">Select warehouse location</option>
+                </select>
+                <small class="text-muted">Stock In adds inventory to this location.</small>
+                <span asp-validation-for="StockLocationId" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ScanCode" class="form-label"></label>
+                <input asp-for="ScanCode" class="form-control" placeholder="Barcode, QR, RFID, or SKU scan" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Reference" class="form-label"></label>
+                <input asp-for="Reference" class="form-control" placeholder="Supplier delivery, purchase order, return, or setup reference" />
+                <span asp-validation-for="Reference" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Remarks" class="form-label"></label>
+                <input asp-for="Remarks" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Save Stock In</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

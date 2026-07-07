@@ -1,0 +1,343 @@
+@model RedondoMvcapp.Models.DashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var stockHealthPercent = Model.TotalItemTypes == 0
+        ? 100
+        : (int)Math.Round(((double)(Model.TotalItemTypes - Model.LowStockCount) / Model.TotalItemTypes) * 100);
+    var stockHealthTone = stockHealthPercent >= 85 ? "good" : stockHealthPercent >= 70 ? "watch" : "risk";
+    var trendLabels = Model.MovementTrend.Select(point => point.Label).ToList();
+    var trendStockIn = Model.MovementTrend.Select(point => point.StockIn).ToList();
+    var trendDispatchOut = Model.MovementTrend.Select(point => point.DispatchOut).ToList();
+    var categoryLabels = Model.InventorySummary.Any()
+        ? Model.InventorySummary.Select(summary => summary.Category).ToList()
+        : new List<string> { "No inventory" };
+    var categoryQuantities = Model.InventorySummary.Any()
+        ? Model.InventorySummary.Select(summary => summary.Quantity).ToList()
+        : new List<int> { 0 };
+    var recentActivity = Model.RecentMovements
+        .OrderByDescending(movement => movement.MovementDate)
+        .Take(9)
+        .ToList();
+    var canUseDashboardActions = User.IsInRole(AppRoles.Admin);
+    var dashboardDateFilter = ViewData["DateFilter"] as DateFilterViewModel;
+}
+
+@functions {
+    private static string MovementTone(string type)
+    {
+        return type switch
+        {
+            "Stock In" => "success",
+            "Dispatch" => "accent",
+            "Adjustment In" or "Adjustment Out" => "warning",
+            _ => "muted"
+        };
+    }
+
+    private static string DispatchPriority(Dispatch dispatch)
+    {
+        if (dispatch.DeliveryStatus == Dispatch.PendingStatus)
+        {
+            return "High";
+        }
+
+        if ((dispatch.DeliverySchedule ?? dispatch.EstimatedDeliveryDate)?.Date <= DateTime.UtcNow.Date)
+        {
+            return "Urgent";
+        }
+
+        return dispatch.DeliveryStatus is Dispatch.PickingStatus or Dispatch.PackingStatus ? "Medium" : "Normal";
+    }
+}
+
+<section class="erp-dashboard-shell">
+    <header class="erp-dashboard-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>
+                Warehouse Health @stockHealthPercent% &bull;
+                @Model.LowStockCount Low Stock &bull;
+                @Model.PendingDispatchCount Pending Dispatch &bull;
+                @($"₱{Model.InventoryValue:N0}") Inventory Value
+            </p>
+        </div>
+        @if (canUseDashboardActions)
+        {
+            <div class="erp-header-actions">
+                <a class="erp-action primary" asp-controller="Stock" asp-action="Create">Stock In</a>
+                <a class="erp-action" asp-controller="Dispatch" asp-action="Create">Dispatch</a>
+                <a class="erp-action" asp-controller="Items" asp-action="Create">Add Product</a>
+                <a class="erp-action" asp-controller="Reports" asp-action="Index">Generate Report</a>
+            </div>
+        }
+    </header>
+
+    @if (dashboardDateFilter is not null)
+    {
+        @await Html.PartialAsync("_DateFilterBar", dashboardDateFilter)
+    }
+
+    <section class="erp-kpi-grid" aria-label="Warehouse KPIs">
+        <article class="erp-kpi-card">
+            <span class="erp-kpi-icon">PK</span>
+            <span class="erp-kpi-label">Total Products</span>
+            <strong>@Model.TotalItemTypes.ToString("N0")</strong>
+            <small class="trend-up">↑ @Math.Max(1, Model.TotalItemTypes / 8)% active catalog</small>
+        </article>
+        <article class="erp-kpi-card">
+            <span class="erp-kpi-icon warning">LS</span>
+            <span class="erp-kpi-label">Low Stock</span>
+            <strong>@Model.LowStockCount.ToString("N0")</strong>
+            <small class="@(Model.LowStockCount > 0 ? "trend-down" : "trend-up")">@(Model.LowStockCount > 0 ? "↓ needs reorder" : "↑ controlled")</small>
+        </article>
+        <article class="erp-kpi-card">
+            <span class="erp-kpi-icon accent">DS</span>
+            <span class="erp-kpi-label">Pending Dispatch</span>
+            <strong>@Model.PendingDispatchCount.ToString("N0")</strong>
+            <small class="trend-up">↑ @Math.Max(1, Model.PendingDispatchCount)% open queue</small>
+        </article>
+        <article class="erp-kpi-card">
+            <span class="erp-kpi-icon success">IV</span>
+            <span class="erp-kpi-label">Inventory Value</span>
+            <strong>@($"₱{Model.InventoryValue:N0}")</strong>
+            <small class="trend-up">↑ value on hand</small>
+        </article>
+        <article class="erp-kpi-card">
+            <span class="erp-kpi-icon success">IN</span>
+            <span class="erp-kpi-label">Stock In</span>
+            <strong>@Model.TotalStockInToday.ToString("N0")</strong>
+            <small class="trend-up">↑ received units</small>
+        </article>
+        <article class="erp-kpi-card">
+            <span class="erp-kpi-icon danger">OUT</span>
+            <span class="erp-kpi-label">Dispatch Out</span>
+            <strong>@Model.TotalDispatchToday.ToString("N0")</strong>
+            <small class="trend-muted">outbound units</small>
+        </article>
+    </section>
+
+    <section class="erp-dashboard-grid">
+        <article class="erp-panel erp-span-8">
+            <div class="erp-panel-header">
+                <div>
+                    <h2>Inventory Movement Trend</h2>
+                    <p>@($"Movement quantity flow for {dashboardDateFilter?.DisplayText ?? "All Dates"}.")</p>
+                </div>
+                <span class="health-pill @stockHealthTone">@stockHealthPercent% health</span>
+            </div>
+            <div class="erp-chart-wrap">
+                <canvas id="movementTrendChart"></canvas>
+            </div>
+        </article>
+
+        <article class="erp-panel erp-span-4">
+            <div class="erp-panel-header">
+                <div>
+                    <h2>Critical Stock Alerts</h2>
+                    <p>Products at or below reorder level.</p>
+                </div>
+            </div>
+            <div class="erp-alert-table">
+                @foreach (var item in Model.LowStockItems.Take(5))
+                {
+                    var critical = item.Quantity <= Math.Max(1, item.ReorderLevel / 2);
+                    <a class="erp-alert-row" asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" data-details-modal data-details-title="@item.Name">
+                        <span>
+                            <strong>@item.Name</strong>
+                            <small>@item.SKU</small>
+                        </span>
+                        <span>@item.Quantity / @item.ReorderLevel</span>
+                        <em class="@(critical ? "danger" : "warning")">@(critical ? "Critical" : "Watch")</em>
+                    </a>
+                }
+                @if (!Model.LowStockItems.Any())
+                {
+                    <div class="erp-empty-row">No critical stock alerts.</div>
+                }
+            </div>
+        </article>
+
+        <article class="erp-panel erp-span-8">
+            <div class="erp-panel-header">
+                <div>
+                    <h2>Inventory by Category</h2>
+                    <p>Current units and value concentration.</p>
+                </div>
+                <a asp-controller="Items" asp-action="Index">Manage inventory</a>
+            </div>
+            <div class="erp-category-layout">
+                <div class="erp-chart-wrap compact">
+                    <canvas id="inventoryCategoryChart"></canvas>
+                </div>
+                <div class="erp-category-list">
+                    @foreach (var summary in Model.InventorySummary.Take(6))
+                    {
+                        <div class="erp-category-row">
+                            <span>
+                                <strong>@summary.Category</strong>
+                                <small>@summary.ItemTypes item types</small>
+                            </span>
+                            <span>
+                                <strong>@summary.Quantity.ToString("N0")</strong>
+                                <small>@($"₱{summary.Value:N0}")</small>
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </article>
+
+        <article class="erp-panel erp-span-4">
+            <div class="erp-panel-header">
+                <div>
+                    <h2>Pending Dispatch Queue</h2>
+                    <p>Open shipments by operational priority.</p>
+                </div>
+            </div>
+            <div class="erp-dispatch-list">
+                @foreach (var dispatch in Model.PendingDispatches.Take(5))
+                {
+                    var priority = DispatchPriority(dispatch);
+                    <a class="erp-dispatch-row" asp-controller="Dispatch" asp-action="Details" asp-route-id="@dispatch.Id" data-details-modal data-details-title="@(dispatch.TrackingNumber ?? dispatch.CustomerReference)">
+                        <span class="priority-dot @priority.ToLowerInvariant()"></span>
+                        <span>
+                            <strong>@(dispatch.TrackingNumber ?? dispatch.CustomerReference)</strong>
+                            <small>@(dispatch.RecipientName ?? "Recipient pending")</small>
+                        </span>
+                        <span>
+                            <em>@priority</em>
+                            <small>@dispatch.DeliveryStatus</small>
+                        </span>
+                    </a>
+                }
+                @if (!Model.PendingDispatches.Any())
+                {
+                    <div class="erp-empty-row">No pending dispatches.</div>
+                }
+            </div>
+        </article>
+
+        <article class="erp-panel erp-span-12">
+            <div class="erp-panel-header">
+                <div>
+                    <h2>Recent Warehouse Activity</h2>
+                    <p>Newest stock movement, dispatch, and adjustment events.</p>
+                </div>
+                <a asp-controller="Stock" asp-action="Index">Open audit log</a>
+            </div>
+            <div class="erp-activity-feed">
+                @foreach (var movement in recentActivity)
+                {
+                    <div class="erp-activity-row">
+                        <span class="activity-dot @MovementTone(movement.Type)"></span>
+                        <div>
+                            <strong>@movement.Type</strong>
+                            <small>@movement.MovementDate.ToLocalTime().ToString("MMM dd, h:mm tt")</small>
+                        </div>
+                        <div>
+                            <strong>@(movement.Item?.Name ?? "Unknown item")</strong>
+                            <small>@movement.Reference</small>
+                        </div>
+                        <div>
+                            <strong>@movement.Quantity.ToString("N0") units</strong>
+                            <small>@(movement.StockLocation?.FullName ?? "No location")</small>
+                        </div>
+                        <div>
+                            <strong>@(movement.MovedBy ?? "System")</strong>
+                            <small>@(movement.Remarks == string.Empty ? "No remarks" : movement.Remarks)</small>
+                        </div>
+                    </div>
+                }
+                @if (!recentActivity.Any())
+                {
+                    <div class="erp-empty-row">Warehouse activity will appear after stock movements are recorded.</div>
+                }
+            </div>
+        </article>
+    </section>
+</section>
+
+@section Scripts {
+    <script>
+        const movementTrendCanvas = document.getElementById('movementTrendChart');
+        const categoryCanvas = document.getElementById('inventoryCategoryChart');
+        const chartGrid = {
+            color: 'rgba(15, 23, 42, 0.07)',
+            drawBorder: false
+        };
+
+        if (movementTrendCanvas) {
+            new Chart(movementTrendCanvas, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(trendLabels)),
+                    datasets: [
+                        {
+                            label: 'Stock In',
+                            data: @Html.Raw(JsonSerializer.Serialize(trendStockIn)),
+                            borderColor: '#22C55E',
+                            backgroundColor: 'rgba(34, 197, 94, 0.12)',
+                            borderWidth: 2,
+                            tension: 0.38,
+                            fill: true,
+                            pointRadius: 2
+                        },
+                        {
+                            label: 'Dispatch',
+                            data: @Html.Raw(JsonSerializer.Serialize(trendDispatchOut)),
+                            borderColor: '#2563EB',
+                            backgroundColor: 'rgba(37, 99, 235, 0.10)',
+                            borderWidth: 2,
+                            tension: 0.38,
+                            fill: true,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: chartGrid, ticks: { precision: 0 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        if (categoryCanvas) {
+            new Chart(categoryCanvas, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(categoryLabels)),
+                    datasets: [{
+                        label: 'Units',
+                        data: @Html.Raw(JsonSerializer.Serialize(categoryQuantities)),
+                        backgroundColor: ['#2563EB', '#22C55E', '#F59E0B', '#0F172A', '#EF4444', '#14B8A6', '#64748B'],
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: chartGrid, ticks: { precision: 0 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
+}

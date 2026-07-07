@@ -1,0 +1,958 @@
+Using launch settings from C:\Users\Rene\RedondoMvcapp\Properties\launchSettings.json...
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (70ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (292ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      
+      IF EXISTS
+          (SELECT *
+           FROM [sys].[objects] o
+           WHERE [o].[type] = 'U'
+           AND [o].[is_ms_shipped] = 0
+           AND [o].[object_id] NOT IN (SELECT [ep].[major_id]
+              FROM [sys].[extended_properties] AS [ep]
+              WHERE [ep].[minor_id] = 0
+                  AND [ep].[class] = 1
+                  AND [ep].[name] = N'microsoft_database_tools_support'
+          )
+      )
+      SELECT 1 ELSE SELECT 0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (63ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      IF COL_LENGTH('Dispatches', 'StockLocationId') IS NULL
+    ALTER TABLE [Dispatches] ADD [StockLocationId] int NULL;
+
+IF COL_LENGTH('Dispatches', 'TrackingNumber') IS NULL
+    ALTER TABLE [Dispatches] ADD [TrackingNumber] nvarchar(40) NULL;
+
+IF COL_LENGTH('Dispatches', 'RecipientName') IS NULL
+    ALTER TABLE [Dispatches] ADD [RecipientName] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'RecipientContact') IS NULL
+    ALTER TABLE [Dispatches] ADD [RecipientContact] nvarchar(30) NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliveryAddress') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliveryAddress] nvarchar(240) NULL;
+
+IF COL_LENGTH('Dispatches', 'ServiceType') IS NULL
+    ALTER TABLE [Dispatches] ADD [ServiceType] nvarchar(40) NOT NULL CONSTRAINT DF_Dispatches_ServiceType DEFAULT 'Standard Delivery';
+
+IF COL_LENGTH('Dispatches', 'ShippingMethod') IS NULL
+    ALTER TABLE [Dispatches] ADD [ShippingMethod] nvarchar(40) NOT NULL CONSTRAINT DF_Dispatches_ShippingMethod DEFAULT 'Standard Shipping';
+
+IF COL_LENGTH('Dispatches', 'PaymentMode') IS NULL
+    ALTER TABLE [Dispatches] ADD [PaymentMode] nvarchar(40) NOT NULL CONSTRAINT DF_Dispatches_PaymentMode DEFAULT 'Prepaid';
+
+IF COL_LENGTH('Dispatches', 'CodAmount') IS NULL
+    ALTER TABLE [Dispatches] ADD [CodAmount] decimal(18,2) NOT NULL CONSTRAINT DF_Dispatches_CodAmount DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'LastScan') IS NULL
+    ALTER TABLE [Dispatches] ADD [LastScan] nvarchar(160) NOT NULL CONSTRAINT DF_Dispatches_LastScan DEFAULT 'Shipment awaiting scan';
+
+IF COL_LENGTH('Dispatches', 'EstimatedDeliveryDate') IS NULL
+    ALTER TABLE [Dispatches] ADD [EstimatedDeliveryDate] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'AssignedPicker') IS NULL
+    ALTER TABLE [Dispatches] ADD [AssignedPicker] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'AssignedPacker') IS NULL
+    ALTER TABLE [Dispatches] ADD [AssignedPacker] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'Barcode') IS NULL
+    ALTER TABLE [Dispatches] ADD [Barcode] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'IsPickConfirmed') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsPickConfirmed] bit NOT NULL CONSTRAINT DF_Dispatches_IsPickConfirmed DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PickAccuracyRate') IS NULL
+    ALTER TABLE [Dispatches] ADD [PickAccuracyRate] decimal(5,2) NOT NULL CONSTRAINT DF_Dispatches_PickAccuracyRate DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'IsPackingVerified') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsPackingVerified] bit NOT NULL CONSTRAINT DF_Dispatches_IsPackingVerified DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PackageWeightKg') IS NULL
+    ALTER TABLE [Dispatches] ADD [PackageWeightKg] decimal(10,2) NOT NULL CONSTRAINT DF_Dispatches_PackageWeightKg DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PackagingMaterials') IS NULL
+    ALTER TABLE [Dispatches] ADD [PackagingMaterials] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'PackingChecklist') IS NULL
+    ALTER TABLE [Dispatches] ADD [PackingChecklist] nvarchar(240) NULL;
+
+IF COL_LENGTH('Dispatches', 'IsLabelPrinted') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsLabelPrinted] bit NOT NULL CONSTRAINT DF_Dispatches_IsLabelPrinted DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'VehicleAssignment') IS NULL
+    ALTER TABLE [Dispatches] ADD [VehicleAssignment] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'DriverAssignment') IS NULL
+    ALTER TABLE [Dispatches] ADD [DriverAssignment] nvarchar(80) NULL;
+
+IF COL_LENGTH('Dispatches', 'RoutePlan') IS NULL
+    ALTER TABLE [Dispatches] ADD [RoutePlan] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliverySchedule') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliverySchedule] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliveryNotes') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliveryNotes] nvarchar(240) NULL;
+
+IF COL_LENGTH('Dispatches', 'GpsLocation') IS NULL
+    ALTER TABLE [Dispatches] ADD [GpsLocation] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'CustomerNotification') IS NULL
+    ALTER TABLE [Dispatches] ADD [CustomerNotification] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'IsDeliveryConfirmed') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsDeliveryConfirmed] bit NOT NULL CONSTRAINT DF_Dispatches_IsDeliveryConfirmed DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'HasDigitalSignature') IS NULL
+    ALTER TABLE [Dispatches] ADD [HasDigitalSignature] bit NOT NULL CONSTRAINT DF_Dispatches_HasDigitalSignature DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'PhotoProofReference') IS NULL
+    ALTER TABLE [Dispatches] ADD [PhotoProofReference] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'DeliveryTimestamp') IS NULL
+    ALTER TABLE [Dispatches] ADD [DeliveryTimestamp] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'CustomerConfirmation') IS NULL
+    ALTER TABLE [Dispatches] ADD [CustomerConfirmation] nvarchar(120) NULL;
+
+IF COL_LENGTH('Dispatches', 'ReturnReason') IS NULL
+    ALTER TABLE [Dispatches] ADD [ReturnReason] nvarchar(160) NULL;
+
+IF COL_LENGTH('Dispatches', 'HasDamagedGoods') IS NULL
+    ALTER TABLE [Dispatches] ADD [HasDamagedGoods] bit NOT NULL CONSTRAINT DF_Dispatches_HasDamagedGoods DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'IsRestocked') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsRestocked] bit NOT NULL CONSTRAINT DF_Dispatches_IsRestocked DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'DispatchCost') IS NULL
+    ALTER TABLE [Dispatches] ADD [DispatchCost] decimal(18,2) NOT NULL CONSTRAINT DF_Dispatches_DispatchCost DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'ApprovedAt') IS NULL
+    ALTER TABLE [Dispatches] ADD [ApprovedAt] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'CancelledAt') IS NULL
+    ALTER TABLE [Dispatches] ADD [CancelledAt] datetime2 NULL;
+
+IF COL_LENGTH('Dispatches', 'IsStockReserved') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsStockReserved] bit NOT NULL CONSTRAINT DF_Dispatches_IsStockReserved DEFAULT 0;
+
+IF COL_LENGTH('Dispatches', 'IsStockDeducted') IS NULL
+    ALTER TABLE [Dispatches] ADD [IsStockDeducted] bit NOT NULL CONSTRAINT DF_Dispatches_IsStockDeducted DEFAULT 0;
+
+IF COL_LENGTH('Items', 'Barcode') IS NULL
+    ALTER TABLE [Items] ADD [Barcode] nvarchar(80) NOT NULL CONSTRAINT DF_Items_Barcode DEFAULT '';
+
+IF COL_LENGTH('Items', 'CurrentStockLocationId') IS NULL
+    ALTER TABLE [Items] ADD [CurrentStockLocationId] int NULL;
+
+IF COL_LENGTH('Items', 'LastMovementAt') IS NULL
+    ALTER TABLE [Items] ADD [LastMovementAt] datetime2 NULL;
+
+IF COL_LENGTH('Items', 'LastMovedBy') IS NULL
+    ALTER TABLE [Items] ADD [LastMovedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockLocations', 'Warehouse') IS NULL
+    ALTER TABLE [StockLocations] ADD [Warehouse] nvarchar(50) NOT NULL CONSTRAINT DF_StockLocations_Warehouse DEFAULT 'Warehouse A';
+
+IF COL_LENGTH('StockLocations', 'Aisle') IS NULL
+    ALTER TABLE [StockLocations] ADD [Aisle] nvarchar(50) NOT NULL CONSTRAINT DF_StockLocations_Aisle DEFAULT 'Aisle 01';
+
+IF COL_LENGTH('StockLocations', 'Capacity') IS NULL
+    ALTER TABLE [StockLocations] ADD [Capacity] int NOT NULL CONSTRAINT DF_StockLocations_Capacity DEFAULT 100;
+
+IF COL_LENGTH('StockMovements', 'PreviousStockLocationId') IS NULL
+    ALTER TABLE [StockMovements] ADD [PreviousStockLocationId] int NULL;
+
+IF COL_LENGTH('StockMovements', 'ExpectedStockLocationId') IS NULL
+    ALTER TABLE [StockMovements] ADD [ExpectedStockLocationId] int NULL;
+
+IF COL_LENGTH('StockMovements', 'ScanCode') IS NULL
+    ALTER TABLE [StockMovements] ADD [ScanCode] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockMovements', 'MovedBy') IS NULL
+    ALTER TABLE [StockMovements] ADD [MovedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockMovements', 'SourceType') IS NULL
+    ALTER TABLE [StockMovements] ADD [SourceType] nvarchar(80) NULL;
+
+IF COL_LENGTH('StockMovements', 'DestinationRecipient') IS NULL
+    ALTER TABLE [StockMovements] ADD [DestinationRecipient] nvarchar(120) NULL;
+
+IF COL_LENGTH('StockMovements', 'IsMisplaced') IS NULL
+    ALTER TABLE [StockMovements] ADD [IsMisplaced] bit NOT NULL CONSTRAINT DF_StockMovements_IsMisplaced DEFAULT 0;
+
+IF COL_LENGTH('StockMovements', 'StockLocationId') IS NULL
+    ALTER TABLE [StockMovements] ADD [StockLocationId] int NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'AdjustmentNumber') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [AdjustmentNumber] nvarchar(40) NOT NULL CONSTRAINT DF_InventoryAdjustments_AdjustmentNumber DEFAULT '';
+
+IF COL_LENGTH('InventoryAdjustments', 'StockLocationId') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [StockLocationId] int NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'SystemQuantity') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [SystemQuantity] int NOT NULL CONSTRAINT DF_InventoryAdjustments_SystemQuantity DEFAULT 0;
+
+IF COL_LENGTH('InventoryAdjustments', 'PhysicalQuantity') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [PhysicalQuantity] int NOT NULL CONSTRAINT DF_InventoryAdjustments_PhysicalQuantity DEFAULT 0;
+
+IF COL_LENGTH('InventoryAdjustments', 'AdjustmentQuantity') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [AdjustmentQuantity] int NOT NULL CONSTRAINT DF_InventoryAdjustments_AdjustmentQuantity DEFAULT 0;
+
+IF COL_LENGTH('InventoryAdjustments', 'Remarks') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [Remarks] nvarchar(500) NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'Status') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [Status] nvarchar(30) NOT NULL CONSTRAINT DF_InventoryAdjustments_Status DEFAULT 'Approved';
+
+IF COL_LENGTH('InventoryAdjustments', 'CreatedBy') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [CreatedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'ApprovedBy') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [ApprovedBy] nvarchar(80) NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'ApprovedAt') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [ApprovedAt] datetime2 NULL;
+
+IF COL_LENGTH('InventoryAdjustments', 'CreatedAt') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [CreatedAt] datetime2 NOT NULL CONSTRAINT DF_InventoryAdjustments_CreatedAt DEFAULT SYSUTCDATETIME();
+
+IF COL_LENGTH('InventoryAdjustments', 'UpdatedAt') IS NULL
+    ALTER TABLE [InventoryAdjustments] ADD [UpdatedAt] datetime2 NOT NULL CONSTRAINT DF_InventoryAdjustments_UpdatedAt DEFAULT SYSUTCDATETIME();
+
+IF OBJECT_ID('InventoryAdjustmentLogs', 'U') IS NULL
+    CREATE TABLE [InventoryAdjustmentLogs] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_InventoryAdjustmentLogs] PRIMARY KEY,
+        [AdjustmentId] int NOT NULL,
+        [Action] nvarchar(40) NOT NULL,
+        [OldValue] nvarchar(500) NULL,
+        [NewValue] nvarchar(500) NULL,
+        [UserId] nvarchar(80) NULL,
+        [Timestamp] datetime2 NOT NULL
+    );
+
+IF OBJECT_ID('CycleCounts', 'U') IS NULL
+    CREATE TABLE [CycleCounts] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CycleCounts] PRIMARY KEY,
+        [CountNumber] nvarchar(40) NOT NULL,
+        [Type] nvarchar(30) NOT NULL,
+        [Warehouse] nvarchar(80) NULL,
+        [StockLocationId] int NULL,
+        [ProductCategory] nvarchar(120) NULL,
+        [AssignedUsers] nvarchar(240) NULL,
+        [StartDate] datetime2 NOT NULL,
+        [DueDate] datetime2 NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [CreatedBy] nvarchar(80) NULL,
+        [ApprovedBy] nvarchar(80) NULL,
+        [ApprovedAt] datetime2 NULL,
+        [PostedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_CycleCounts_CountNumber' AND [object_id] = OBJECT_ID('CycleCounts'))
+    CREATE UNIQUE INDEX [IX_CycleCounts_CountNumber] ON [CycleCounts] ([CountNumber]);
+
+IF OBJECT_ID('CycleCountItems', 'U') IS NULL
+    CREATE TABLE [CycleCountItems] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CycleCountItems] PRIMARY KEY,
+        [CycleCountId] int NOT NULL,
+        [ItemId] int NOT NULL,
+        [StockLocationId] int NULL,
+        [SystemQuantity] int NOT NULL,
+        [PhysicalQuantity] int NULL,
+        [VarianceQuantity] int NOT NULL,
+        [VarianceCategory] nvarchar(30) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [Remarks] nvarchar(300) NULL,
+        [CountedBy] nvarchar(80) NULL,
+        [CountedAt] datetime2 NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_CycleCountItems_CycleCountId_ItemId' AND [object_id] = OBJECT_ID('CycleCountItems'))
+    CREATE UNIQUE INDEX [IX_CycleCountItems_CycleCountId_ItemId] ON [CycleCountItems] ([CycleCountId], [ItemId]);
+
+IF OBJECT_ID('CycleCountLogs', 'U') IS NULL
+    CREATE TABLE [CycleCountLogs] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CycleCountLogs] PRIMARY KEY,
+        [CycleCountId] int NOT NULL,
+        [Action] nvarchar(50) NOT NULL,
+        [OldValue] nvarchar(500) NULL,
+        [NewValue] nvarchar(500) NULL,
+        [UserId] nvarchar(80) NULL,
+        [Timestamp] datetime2 NOT NULL
+    );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (27ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      UPDATE [Dispatches]
+SET
+    [TrackingNumber] = COALESCE(REPLACE([TrackingNumber], 'LBC-', 'DSP-'), CONCAT('DSP-LEGACY-', FORMAT([Id], '000000'))),
+    [RecipientName] = COALESCE([RecipientName], 'Recipient pending'),
+    [RecipientContact] = COALESCE([RecipientContact], 'Contact pending'),
+    [DeliveryAddress] = COALESCE([DeliveryAddress], 'Address pending'),
+    [ServiceType] = CASE
+        WHEN [ServiceType] IS NULL THEN 'Standard Delivery'
+        WHEN [ServiceType] = 'LBC Regular' THEN 'Standard Delivery'
+        WHEN [ServiceType] = 'LBC Express' THEN 'Express Delivery'
+        WHEN [ServiceType] = 'LBC COP' THEN 'Customer Pickup'
+        WHEN [ServiceType] = 'LBC COD' THEN 'COD Delivery'
+        ELSE [ServiceType]
+    END,
+    [ShippingMethod] = COALESCE([ShippingMethod], 'Standard Shipping'),
+    [PaymentMode] = COALESCE([PaymentMode], 'Prepaid'),
+    [LastScan] = COALESCE([LastScan], 'Legacy dispatch ready for monitoring'),
+    [EstimatedDeliveryDate] = COALESCE([EstimatedDeliveryDate], DATEADD(day, 3, [DispatchDate])),
+    [Barcode] = COALESCE([Barcode], CONCAT('BC-', FORMAT([Id], '000000'))),
+    [PackingChecklist] = COALESCE([PackingChecklist], 'Item checked; box sealed; label ready'),
+    [CustomerNotification] = COALESCE([CustomerNotification], 'Dispatch status notification pending')
+WHERE
+    [TrackingNumber] IS NULL OR
+    [TrackingNumber] LIKE 'LBC-%' OR
+    [RecipientName] IS NULL OR
+    [RecipientContact] IS NULL OR
+    [DeliveryAddress] IS NULL OR
+    [ServiceType] IS NULL OR
+    [ServiceType] IN ('LBC Regular', 'LBC Express', 'LBC COP', 'LBC COD') OR
+    [ShippingMethod] IS NULL OR
+    [PaymentMode] IS NULL OR
+    [LastScan] IS NULL OR
+    [EstimatedDeliveryDate] IS NULL OR
+    [Barcode] IS NULL OR
+    [PackingChecklist] IS NULL OR
+    [CustomerNotification] IS NULL;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (110ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      UPDATE [Items]
+SET [Barcode] = CASE WHEN [Barcode] IS NULL OR [Barcode] = '' THEN CONCAT('BC-ITEM-', FORMAT([Id], '000000')) ELSE [Barcode] END
+WHERE [Barcode] IS NULL OR [Barcode] = '';
+
+UPDATE item
+SET
+    item.[CurrentStockLocationId] = latest.[StockLocationId],
+    item.[LastMovementAt] = latest.[MovementDate],
+    item.[LastMovedBy] = COALESCE(latest.[MovedBy], 'System')
+FROM [Items] item
+CROSS APPLY (
+    SELECT TOP 1 movement.[StockLocationId], movement.[MovementDate], movement.[MovedBy]
+    FROM [StockMovements] movement
+    WHERE movement.[ItemId] = item.[Id] AND movement.[StockLocationId] IS NOT NULL
+    ORDER BY movement.[MovementDate] DESC
+) latest
+WHERE item.[CurrentStockLocationId] IS NULL;
+
+UPDATE [StockMovements]
+SET [Type] = 'Dispatch'
+WHERE [Type] = 'Stock Out';
+
+UPDATE [InventoryAdjustments]
+SET
+    [AdjustmentNumber] = CASE WHEN [AdjustmentNumber] = '' THEN CONCAT('ADJ-LEGACY-', FORMAT([Id], '000000')) ELSE [AdjustmentNumber] END,
+    [PhysicalQuantity] = CASE WHEN [PhysicalQuantity] = 0 THEN [NewQuantity] ELSE [PhysicalQuantity] END,
+    [AdjustmentQuantity] = [PhysicalQuantity] - [SystemQuantity],
+    [CreatedAt] = COALESCE([CreatedAt], [AdjustmentDate]),
+    [UpdatedAt] = COALESCE([UpdatedAt], [AdjustmentDate])
+WHERE [AdjustmentNumber] = '' OR [PhysicalQuantity] = 0;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (101ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      IF OBJECT_ID('customer_returns', 'U') IS NULL
+    CREATE TABLE [customer_returns] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_customer_returns] PRIMARY KEY,
+        [ReturnNumber] nvarchar(40) NOT NULL,
+        [ReturnDate] datetime2 NOT NULL,
+        [SalesOrderNumber] nvarchar(60) NOT NULL,
+        [Customer] nvarchar(120) NOT NULL,
+        [WarehouseReceivingLocationId] int NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [FinalDisposition] nvarchar(40) NULL,
+        [CreatedBy] nvarchar(80) NULL,
+        [ApprovedBy] nvarchar(80) NULL,
+        [ApprovedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_customer_returns_ReturnNumber' AND [object_id] = OBJECT_ID('customer_returns'))
+    CREATE UNIQUE INDEX [IX_customer_returns_ReturnNumber] ON [customer_returns] ([ReturnNumber]);
+
+IF OBJECT_ID('customer_return_items', 'U') IS NULL
+    CREATE TABLE [customer_return_items] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_customer_return_items] PRIMARY KEY,
+        [CustomerReturnId] int NOT NULL,
+        [ItemId] int NOT NULL,
+        [ProductSku] nvarchar(40) NOT NULL,
+        [ProductName] nvarchar(120) NOT NULL,
+        [Size] nvarchar(30) NOT NULL,
+        [Color] nvarchar(40) NOT NULL,
+        [Quantity] int NOT NULL,
+        [ReturnReason] nvarchar(80) NOT NULL,
+        [ReturnDescription] nvarchar(500) NULL,
+        [ReturnPhotos] nvarchar(500) NULL
+    );
+
+IF OBJECT_ID('customer_return_inspections', 'U') IS NULL
+    CREATE TABLE [customer_return_inspections] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_customer_return_inspections] PRIMARY KEY,
+        [CustomerReturnItemId] int NOT NULL,
+        [Inspector] nvarchar(80) NULL,
+        [InspectionDate] datetime2 NOT NULL,
+        [PackagingCondition] nvarchar(80) NOT NULL,
+        [ProductCondition] nvarchar(80) NOT NULL,
+        [SoleCondition] nvarchar(80) NOT NULL,
+        [ShoeBoxCondition] nvarchar(80) NOT NULL,
+        [MissingAccessories] nvarchar(160) NULL,
+        [WearLevel] nvarchar(80) NOT NULL,
+        [ConditionGrade] nvarchar(20) NOT NULL,
+        [Notes] nvarchar(500) NULL,
+        [Images] nvarchar(500) NULL,
+        [RecommendedAction] nvarchar(40) NOT NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_customer_return_inspections_CustomerReturnItemId' AND [object_id] = OBJECT_ID('customer_return_inspections'))
+    CREATE UNIQUE INDEX [IX_customer_return_inspections_CustomerReturnItemId] ON [customer_return_inspections] ([CustomerReturnItemId]);
+
+IF OBJECT_ID('supplier_returns', 'U') IS NULL
+    CREATE TABLE [supplier_returns] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_supplier_returns] PRIMARY KEY,
+        [RtvNumber] nvarchar(40) NOT NULL,
+        [SupplierId] int NOT NULL,
+        [PurchaseOrder] nvarchar(60) NOT NULL,
+        [WarehouseLocationId] int NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [CreatedBy] nvarchar(80) NULL,
+        [ApprovedBy] nvarchar(80) NULL,
+        [ApprovedAt] datetime2 NULL,
+        [ShippedAt] datetime2 NULL,
+        [ConfirmedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_supplier_returns_RtvNumber' AND [object_id] = OBJECT_ID('supplier_returns'))
+    CREATE UNIQUE INDEX [IX_supplier_returns_RtvNumber] ON [supplier_returns] ([RtvNumber]);
+
+IF OBJECT_ID('supplier_return_items', 'U') IS NULL
+    CREATE TABLE [supplier_return_items] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_supplier_return_items] PRIMARY KEY,
+        [SupplierReturnId] int NOT NULL,
+        [ItemId] int NOT NULL,
+        [Sku] nvarchar(40) NOT NULL,
+        [ProductName] nvarchar(120) NOT NULL,
+        [Quantity] int NOT NULL,
+        [ReturnReason] nvarchar(80) NOT NULL,
+        [Description] nvarchar(500) NULL,
+        [Photos] nvarchar(500) NULL
+    );
+
+IF OBJECT_ID('repair_orders', 'U') IS NULL
+    CREATE TABLE [repair_orders] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_repair_orders] PRIMARY KEY,
+        [RepairNumber] nvarchar(40) NOT NULL,
+        [CustomerReturnItemId] int NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [Notes] nvarchar(500) NULL,
+        [RepairCost] decimal(18,2) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [CompletedAt] datetime2 NULL
+    );
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_repair_orders_RepairNumber' AND [object_id] = OBJECT_ID('repair_orders'))
+    CREATE UNIQUE INDEX [IX_repair_orders_RepairNumber] ON [repair_orders] ([RepairNumber]);
+
+IF OBJECT_ID('return_disposals', 'U') IS NULL
+    CREATE TABLE [return_disposals] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_return_disposals] PRIMARY KEY,
+        [CustomerReturnItemId] int NOT NULL,
+        [DisposalReason] nvarchar(200) NOT NULL,
+        [Quantity] int NOT NULL,
+        [DisposalValue] decimal(18,2) NOT NULL,
+        [DisposedBy] nvarchar(80) NULL,
+        [DisposedAt] datetime2 NOT NULL
+    );
+
+IF OBJECT_ID('return_logs', 'U') IS NULL
+    CREATE TABLE [return_logs] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_return_logs] PRIMARY KEY,
+        [ReturnType] nvarchar(30) NOT NULL,
+        [ReturnId] int NOT NULL,
+        [Action] nvarchar(80) NOT NULL,
+        [OldValue] nvarchar(500) NULL,
+        [NewValue] nvarchar(500) NULL,
+        [UserId] nvarchar(80) NULL,
+        [Timestamp] datetime2 NOT NULL
+    );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (32ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Items] AS [i]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockMovements] AS [s]) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (37ms) [Parameters=[@location_Bin='?' (Size = 50)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockLocations] AS [s]
+              WHERE [s].[Bin] = @location_Bin) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[@location_Bin='?' (Size = 50)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockLocations] AS [s]
+              WHERE [s].[Bin] = @location_Bin) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@location_Bin='?' (Size = 50)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockLocations] AS [s]
+              WHERE [s].[Bin] = @location_Bin) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@location_Bin='?' (Size = 50)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [StockLocations] AS [s]
+              WHERE [s].[Bin] = @location_Bin) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [StockLocations] AS [s]
+      WHERE [s].[Zone] LIKE N'Zone %' AND [s].[Rack] LIKE N'Rack %' AND [s].[Shelf] LIKE N'Shelf %' AND [s].[Bin] LIKE N'Bin %'
+      ORDER BY [s].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockLocations] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Suppliers] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [StockMovements] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [InventoryAdjustments] AS [i]
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5180
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\Rene\RedondoMvcapp
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (9ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [Items] AS [i]
+      LEFT JOIN [StockLocations] AS [s] ON [i].[CurrentStockLocationId] = [s].[Id]
+      ORDER BY [i].[CreatedAt] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (11ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s0].[Id], [s0].[DestinationRecipient], [s0].[ExpectedStockLocationId], [s0].[IsMisplaced], [s0].[ItemId], [s0].[MovedBy], [s0].[MovementDate], [s0].[PreviousStockLocationId], [s0].[Quantity], [s0].[Reference], [s0].[Remarks], [s0].[ScanCode], [s0].[SourceType], [s0].[StockLocationId], [s0].[SupplierId], [s0].[Type], [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s1].[Id], [s1].[Aisle], [s1].[Bin], [s1].[Capacity], [s1].[Rack], [s1].[Shelf], [s1].[Status], [s1].[Warehouse], [s1].[Zone]
+      FROM (
+          SELECT TOP(@p) [s].[Id], [s].[DestinationRecipient], [s].[ExpectedStockLocationId], [s].[IsMisplaced], [s].[ItemId], [s].[MovedBy], [s].[MovementDate], [s].[PreviousStockLocationId], [s].[Quantity], [s].[Reference], [s].[Remarks], [s].[ScanCode], [s].[SourceType], [s].[StockLocationId], [s].[SupplierId], [s].[Type]
+          FROM [StockMovements] AS [s]
+          ORDER BY [s].[MovementDate] DESC
+      ) AS [s0]
+      INNER JOIN [Items] AS [i] ON [s0].[ItemId] = [i].[Id]
+      LEFT JOIN [StockLocations] AS [s1] ON [s0].[StockLocationId] = [s1].[Id]
+      ORDER BY [s0].[MovementDate] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s0].[Id], [s0].[DestinationRecipient], [s0].[ExpectedStockLocationId], [s0].[IsMisplaced], [s0].[ItemId], [s0].[MovedBy], [s0].[MovementDate], [s0].[PreviousStockLocationId], [s0].[Quantity], [s0].[Reference], [s0].[Remarks], [s0].[ScanCode], [s0].[SourceType], [s0].[StockLocationId], [s0].[SupplierId], [s0].[Type], [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s1].[Id], [s1].[Aisle], [s1].[Bin], [s1].[Capacity], [s1].[Rack], [s1].[Shelf], [s1].[Status], [s1].[Warehouse], [s1].[Zone]
+      FROM (
+          SELECT TOP(@p) [s].[Id], [s].[DestinationRecipient], [s].[ExpectedStockLocationId], [s].[IsMisplaced], [s].[ItemId], [s].[MovedBy], [s].[MovementDate], [s].[PreviousStockLocationId], [s].[Quantity], [s].[Reference], [s].[Remarks], [s].[ScanCode], [s].[SourceType], [s].[StockLocationId], [s].[SupplierId], [s].[Type]
+          FROM [StockMovements] AS [s]
+          WHERE [s].[Type] = N'Stock In'
+          ORDER BY [s].[MovementDate] DESC
+      ) AS [s0]
+      INNER JOIN [Items] AS [i] ON [s0].[ItemId] = [i].[Id]
+      LEFT JOIN [StockLocations] AS [s1] ON [s0].[StockLocationId] = [s1].[Id]
+      ORDER BY [s0].[MovementDate] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s0].[Id], [s0].[DestinationRecipient], [s0].[ExpectedStockLocationId], [s0].[IsMisplaced], [s0].[ItemId], [s0].[MovedBy], [s0].[MovementDate], [s0].[PreviousStockLocationId], [s0].[Quantity], [s0].[Reference], [s0].[Remarks], [s0].[ScanCode], [s0].[SourceType], [s0].[StockLocationId], [s0].[SupplierId], [s0].[Type], [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s1].[Id], [s1].[Aisle], [s1].[Bin], [s1].[Capacity], [s1].[Rack], [s1].[Shelf], [s1].[Status], [s1].[Warehouse], [s1].[Zone]
+      FROM (
+          SELECT TOP(@p) [s].[Id], [s].[DestinationRecipient], [s].[ExpectedStockLocationId], [s].[IsMisplaced], [s].[ItemId], [s].[MovedBy], [s].[MovementDate], [s].[PreviousStockLocationId], [s].[Quantity], [s].[Reference], [s].[Remarks], [s].[ScanCode], [s].[SourceType], [s].[StockLocationId], [s].[SupplierId], [s].[Type]
+          FROM [StockMovements] AS [s]
+          WHERE [s].[Type] = N'Dispatch'
+          ORDER BY [s].[MovementDate] DESC
+      ) AS [s0]
+      INNER JOIN [Items] AS [i] ON [s0].[ItemId] = [i].[Id]
+      LEFT JOIN [StockLocations] AS [s1] ON [s0].[StockLocationId] = [s1].[Id]
+      ORDER BY [s0].[MovementDate] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] NOT IN (N'Delivered', N'Cancelled', N'Rejected')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[@today='?' (DbType = DateTime2), @tomorrow='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([s].[Quantity]), 0)
+      FROM [StockMovements] AS [s]
+      WHERE [s].[Type] = N'Stock In' AND [s].[MovementDate] >= @today AND [s].[MovementDate] < @tomorrow
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@today='?' (DbType = DateTime2), @tomorrow='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([s].[Quantity]), 0)
+      FROM [StockMovements] AS [s]
+      WHERE [s].[Type] = N'Dispatch' AND [s].[MovementDate] >= @today AND [s].[MovementDate] < @tomorrow
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (146ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [Items] AS [i]
+      LEFT JOIN [StockLocations] AS [s] ON [i].[CurrentStockLocationId] = [s].[Id]
+      ORDER BY [i].[CreatedAt] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (33ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s0].[Id], [s0].[DestinationRecipient], [s0].[ExpectedStockLocationId], [s0].[IsMisplaced], [s0].[ItemId], [s0].[MovedBy], [s0].[MovementDate], [s0].[PreviousStockLocationId], [s0].[Quantity], [s0].[Reference], [s0].[Remarks], [s0].[ScanCode], [s0].[SourceType], [s0].[StockLocationId], [s0].[SupplierId], [s0].[Type], [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s1].[Id], [s1].[Aisle], [s1].[Bin], [s1].[Capacity], [s1].[Rack], [s1].[Shelf], [s1].[Status], [s1].[Warehouse], [s1].[Zone]
+      FROM (
+          SELECT TOP(@p) [s].[Id], [s].[DestinationRecipient], [s].[ExpectedStockLocationId], [s].[IsMisplaced], [s].[ItemId], [s].[MovedBy], [s].[MovementDate], [s].[PreviousStockLocationId], [s].[Quantity], [s].[Reference], [s].[Remarks], [s].[ScanCode], [s].[SourceType], [s].[StockLocationId], [s].[SupplierId], [s].[Type]
+          FROM [StockMovements] AS [s]
+          ORDER BY [s].[MovementDate] DESC
+      ) AS [s0]
+      INNER JOIN [Items] AS [i] ON [s0].[ItemId] = [i].[Id]
+      LEFT JOIN [StockLocations] AS [s1] ON [s0].[StockLocationId] = [s1].[Id]
+      ORDER BY [s0].[MovementDate] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (15ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s0].[Id], [s0].[DestinationRecipient], [s0].[ExpectedStockLocationId], [s0].[IsMisplaced], [s0].[ItemId], [s0].[MovedBy], [s0].[MovementDate], [s0].[PreviousStockLocationId], [s0].[Quantity], [s0].[Reference], [s0].[Remarks], [s0].[ScanCode], [s0].[SourceType], [s0].[StockLocationId], [s0].[SupplierId], [s0].[Type], [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s1].[Id], [s1].[Aisle], [s1].[Bin], [s1].[Capacity], [s1].[Rack], [s1].[Shelf], [s1].[Status], [s1].[Warehouse], [s1].[Zone]
+      FROM (
+          SELECT TOP(@p) [s].[Id], [s].[DestinationRecipient], [s].[ExpectedStockLocationId], [s].[IsMisplaced], [s].[ItemId], [s].[MovedBy], [s].[MovementDate], [s].[PreviousStockLocationId], [s].[Quantity], [s].[Reference], [s].[Remarks], [s].[ScanCode], [s].[SourceType], [s].[StockLocationId], [s].[SupplierId], [s].[Type]
+          FROM [StockMovements] AS [s]
+          WHERE [s].[Type] = N'Stock In'
+          ORDER BY [s].[MovementDate] DESC
+      ) AS [s0]
+      INNER JOIN [Items] AS [i] ON [s0].[ItemId] = [i].[Id]
+      LEFT JOIN [StockLocations] AS [s1] ON [s0].[StockLocationId] = [s1].[Id]
+      ORDER BY [s0].[MovementDate] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s0].[Id], [s0].[DestinationRecipient], [s0].[ExpectedStockLocationId], [s0].[IsMisplaced], [s0].[ItemId], [s0].[MovedBy], [s0].[MovementDate], [s0].[PreviousStockLocationId], [s0].[Quantity], [s0].[Reference], [s0].[Remarks], [s0].[ScanCode], [s0].[SourceType], [s0].[StockLocationId], [s0].[SupplierId], [s0].[Type], [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status], [s1].[Id], [s1].[Aisle], [s1].[Bin], [s1].[Capacity], [s1].[Rack], [s1].[Shelf], [s1].[Status], [s1].[Warehouse], [s1].[Zone]
+      FROM (
+          SELECT TOP(@p) [s].[Id], [s].[DestinationRecipient], [s].[ExpectedStockLocationId], [s].[IsMisplaced], [s].[ItemId], [s].[MovedBy], [s].[MovementDate], [s].[PreviousStockLocationId], [s].[Quantity], [s].[Reference], [s].[Remarks], [s].[ScanCode], [s].[SourceType], [s].[StockLocationId], [s].[SupplierId], [s].[Type]
+          FROM [StockMovements] AS [s]
+          WHERE [s].[Type] = N'Dispatch'
+          ORDER BY [s].[MovementDate] DESC
+      ) AS [s0]
+      INNER JOIN [Items] AS [i] ON [s0].[ItemId] = [i].[Id]
+      LEFT JOIN [StockLocations] AS [s1] ON [s0].[StockLocationId] = [s1].[Id]
+      ORDER BY [s0].[MovementDate] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (10ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] NOT IN (N'Delivered', N'Cancelled', N'Rejected')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[@today='?' (DbType = DateTime2), @tomorrow='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([s].[Quantity]), 0)
+      FROM [StockMovements] AS [s]
+      WHERE [s].[Type] = N'Stock In' AND [s].[MovementDate] >= @today AND [s].[MovementDate] < @tomorrow
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@today='?' (DbType = DateTime2), @tomorrow='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([s].[Quantity]), 0)
+      FROM [StockMovements] AS [s]
+      WHERE [s].[Type] = N'Dispatch' AND [s].[MovementDate] >= @today AND [s].[MovementDate] < @tomorrow
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (12ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_returns] AS [c]
+      WHERE CONVERT(date, [c].[CreatedAt]) = CONVERT(date, GETUTCDATE())
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [supplier_returns] AS [s]
+      WHERE CONVERT(date, [s].[CreatedAt]) = CONVERT(date, GETUTCDATE())
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_returns] AS [c]
+      WHERE [c].[Status] IN (N'Received', N'Under Inspection')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [supplier_returns] AS [s]
+      WHERE [s].[Status] = N'Pending Approval'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [repair_orders] AS [r]
+      WHERE [r].[Status] IN (N'Pending', N'In Progress')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_return_inspections] AS [c]
+      INNER JOIN [customer_return_items] AS [c0] ON [c].[CustomerReturnItemId] = [c0].[Id]
+      INNER JOIN [customer_returns] AS [c1] ON [c0].[CustomerReturnId] = [c1].[Id]
+      WHERE [c].[RecommendedAction] = N'Dispose' AND [c1].[Status] = N'Under Inspection'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([c].[Quantity]), 0)
+      FROM [customer_return_items] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([d].[Quantity]), 0)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [c].[Size], COALESCE(SUM([c].[Quantity]), 0) AS [Quantity]
+      FROM [customer_return_items] AS [c]
+      GROUP BY [c].[Size]
+      ORDER BY COALESCE(SUM([c].[Quantity]), 0) DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [c].[ProductName] AS [Product], COALESCE(SUM([c].[Quantity]), 0) AS [Quantity]
+      FROM [customer_return_items] AS [c]
+      GROUP BY [c].[ProductName]
+      ORDER BY COALESCE(SUM([c].[Quantity]), 0) DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_returns] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (13ms) [Parameters=[@p='?' (DbType = Int32), @p1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[ReturnNumber], [c].[Customer], [c].[Status], [c].[FinalDisposition], [c].[ReturnDate], [c].[CreatedAt], (
+          SELECT COALESCE(SUM([c0].[Quantity]), 0)
+          FROM [customer_return_items] AS [c0]
+          WHERE [c].[Id] = [c0].[CustomerReturnId]), COALESCE((
+          SELECT TOP(1) [c1].[ProductName]
+          FROM [customer_return_items] AS [c1]
+          WHERE [c].[Id] = [c1].[CustomerReturnId]), N'Return item')
+      FROM [customer_returns] AS [c]
+      ORDER BY [c].[CreatedAt] DESC
+      OFFSET @p ROWS FETCH NEXT @p1 ROWS ONLY
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [supplier_returns] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@p='?' (DbType = Int32), @p1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s1].[Id], [s1].[RtvNumber], [s0].[Name], [s1].[Status], [s1].[CreatedAt], (
+          SELECT COALESCE(SUM([s2].[Quantity]), 0)
+          FROM [supplier_return_items] AS [s2]
+          WHERE [s1].[Id] = [s2].[SupplierReturnId]), COALESCE((
+          SELECT TOP(1) [s3].[ProductName]
+          FROM [supplier_return_items] AS [s3]
+          WHERE [s1].[Id] = [s3].[SupplierReturnId]), N'RTV item')
+      FROM (
+          SELECT [s].[Id], [s].[CreatedAt], [s].[RtvNumber], [s].[Status], [s].[SupplierId]
+          FROM [supplier_returns] AS [s]
+          ORDER BY [s].[CreatedAt] DESC
+          OFFSET @p ROWS FETCH NEXT @p1 ROWS ONLY
+      ) AS [s1]
+      INNER JOIN [Suppliers] AS [s0] ON [s1].[SupplierId] = [s0].[Id]
+      ORDER BY [s1].[CreatedAt] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      ORDER BY [i].[Name]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [s].[Id], [s].[Address], [s].[ContactPerson], [s].[Email], [s].[Name], [s].[Phone], [s].[SuppliedItems]
+      FROM [Suppliers] AS [s]
+      ORDER BY [s].[Name]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [StockLocations] AS [s]
+      WHERE [s].[Status] = N'Active'
+      ORDER BY [s].[Warehouse], [s].[Zone]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      WHERE [i].[Id] = @p
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [i].[Id], [i].[Barcode], [i].[Brand], [i].[Category], [i].[Color], [i].[CreatedAt], [i].[CurrentStockLocationId], [i].[LastMovedBy], [i].[LastMovementAt], [i].[Name], [i].[Price], [i].[Quantity], [i].[ReorderLevel], [i].[SKU], [i].[Size], [i].[Status]
+      FROM [Items] AS [i]
+      ORDER BY [i].[Name]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [s].[Id], [s].[Address], [s].[ContactPerson], [s].[Email], [s].[Name], [s].[Phone], [s].[SuppliedItems]
+      FROM [Suppliers] AS [s]
+      ORDER BY [s].[Name]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [s].[Id], [s].[Aisle], [s].[Bin], [s].[Capacity], [s].[Rack], [s].[Shelf], [s].[Status], [s].[Warehouse], [s].[Zone]
+      FROM [StockLocations] AS [s]
+      WHERE [s].[Status] = N'Active'
+      ORDER BY [s].[Warehouse], [s].[Zone]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_returns] AS [c]
+      WHERE CONVERT(date, [c].[CreatedAt]) = CONVERT(date, GETUTCDATE())
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [supplier_returns] AS [s]
+      WHERE CONVERT(date, [s].[CreatedAt]) = CONVERT(date, GETUTCDATE())
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_returns] AS [c]
+      WHERE [c].[Status] IN (N'Received', N'Under Inspection')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [supplier_returns] AS [s]
+      WHERE [s].[Status] = N'Pending Approval'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [repair_orders] AS [r]
+      WHERE [r].[Status] IN (N'Pending', N'In Progress')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_return_inspections] AS [c]
+      INNER JOIN [customer_return_items] AS [c0] ON [c].[CustomerReturnItemId] = [c0].[Id]
+      INNER JOIN [customer_returns] AS [c1] ON [c0].[CustomerReturnId] = [c1].[Id]
+      WHERE [c].[RecommendedAction] = N'Dispose' AND [c1].[Status] = N'Under Inspection'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([c].[Quantity]), 0)
+      FROM [customer_return_items] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE(SUM([d].[Quantity]), 0)
+      FROM [Dispatches] AS [d]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [c].[Size], COALESCE(SUM([c].[Quantity]), 0) AS [Quantity]
+      FROM [customer_return_items] AS [c]
+      GROUP BY [c].[Size]
+      ORDER BY COALESCE(SUM([c].[Quantity]), 0) DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [c].[ProductName] AS [Product], COALESCE(SUM([c].[Quantity]), 0) AS [Quantity]
+      FROM [customer_return_items] AS [c]
+      GROUP BY [c].[ProductName]
+      ORDER BY COALESCE(SUM([c].[Quantity]), 0) DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [customer_returns] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[@p='?' (DbType = Int32), @p1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[ReturnNumber], [c].[Customer], [c].[Status], [c].[FinalDisposition], [c].[ReturnDate], [c].[CreatedAt], (
+          SELECT COALESCE(SUM([c0].[Quantity]), 0)
+          FROM [customer_return_items] AS [c0]
+          WHERE [c].[Id] = [c0].[CustomerReturnId]), COALESCE((
+          SELECT TOP(1) [c1].[ProductName]
+          FROM [customer_return_items] AS [c1]
+          WHERE [c].[Id] = [c1].[CustomerReturnId]), N'Return item')
+      FROM [customer_returns] AS [c]
+      ORDER BY [c].[CreatedAt] DESC
+      OFFSET @p ROWS FETCH NEXT @p1 ROWS ONLY
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [supplier_returns] AS [s]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[@p='?' (DbType = Int32), @p1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [s1].[Id], [s1].[RtvNumber], [s0].[Name], [s1].[Status], [s1].[CreatedAt], (
+          SELECT COALESCE(SUM([s2].[Quantity]), 0)
+          FROM [supplier_return_items] AS [s2]
+          WHERE [s1].[Id] = [s2].[SupplierReturnId]), COALESCE((
+          SELECT TOP(1) [s3].[ProductName]
+          FROM [supplier_return_items] AS [s3]
+          WHERE [s1].[Id] = [s3].[SupplierReturnId]), N'RTV item')
+      FROM (
+          SELECT [s].[Id], [s].[CreatedAt], [s].[RtvNumber], [s].[Status], [s].[SupplierId]
+          FROM [supplier_returns] AS [s]
+          ORDER BY [s].[CreatedAt] DESC
+          OFFSET @p ROWS FETCH NEXT @p1 ROWS ONLY
+      ) AS [s1]
+      INNER JOIN [Suppliers] AS [s0] ON [s1].[SupplierId] = [s0].[Id]
+      ORDER BY [s1].[CreatedAt] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM [Dispatches] AS [d]
+      WHERE [d].[DeliveryStatus] = N'Pending'

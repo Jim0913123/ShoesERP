@@ -1,0 +1,6 @@
+@model AdminDispatchNotificationsViewModel
+
+@if (Model.PendingCount > 0)
+{
+    <span class="nav-notification-count" aria-label="@Model.PendingCount pending dispatch request@(Model.PendingCount == 1 ? "" : "s")">@Model.PendingCount</span>
+}

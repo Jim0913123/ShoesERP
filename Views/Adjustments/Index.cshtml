@@ -1,0 +1,159 @@
+@model RedondoMvcapp.Models.PaginatedList<RedondoMvcapp.Models.InventoryAdjustment>
+
+@{
+    ViewData["Title"] = "Adjustments";
+    var search = ViewData["Search"] as string;
+    var status = ViewData["Status"] as string;
+    var adjustmentType = ViewData["AdjustmentType"] as string;
+    var dateFrom = ViewData["DateFrom"] as string;
+    var dateTo = ViewData["DateTo"] as string;
+    var statuses = ViewBag.Statuses as string[] ?? InventoryAdjustment.ApprovalStatuses;
+    var adjustmentTypes = ViewBag.AdjustmentTypes as string[] ?? InventoryAdjustment.AdjustmentTypes;
+    var canApprove = User.IsInRole(AppRoles.Admin);
+    var mostAdjustedProducts = ViewBag.MostAdjustedProducts as IEnumerable<dynamic> ?? [];
+}
+
+<div class="page-title page-title-actions flex flex-col lg:flex-row lg:items-end">
+    <div>
+        <h1>Inventory Adjustments</h1>
+        <p>Create, review, approve, and audit inventory quantity corrections.</p>
+    </div>
+    <div class="dispatch-inline-actions grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:w-auto">
+        @if (canApprove)
+        {
+            <a class="btn btn-secondary" asp-action="Reports">Reports</a>
+        }
+        <a class="btn btn-primary" asp-action="Create">Create Adjustment</a>
+    </div>
+</div>
+
+@if (ViewData["DateFilter"] is DateFilterViewModel adjustmentDateFilter)
+{
+    @await Html.PartialAsync("_DateFilterBar", adjustmentDateFilter)
+}
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-info">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="dispatch-monitor-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+    <div class="dispatch-monitor-card dispatch-monitor-card-primary">
+        <span>Total Adjustments</span>
+        <strong>@((int?)ViewBag.TotalToday ?? 0)</strong>
+        <small>Adjustments created today</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Inventory Gains</span>
+        <strong>@((int?)ViewBag.InventoryGains ?? 0)</strong>
+        <small>Approved positive quantity</small>
+    </div>
+    <div class="dispatch-monitor-card dispatch-monitor-card-warning">
+        <span>Inventory Losses</span>
+        <strong>@((int?)ViewBag.InventoryLosses ?? 0)</strong>
+        <small>Approved negative quantity</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Pending Approval</span>
+        <strong>@((int?)ViewBag.PendingApprovals ?? 0)</strong>
+        <small>Waiting for supervisor</small>
+    </div>
+</div>
+
+<div class="table-filter-panel">
+    <form asp-action="Index" method="get" class="table-search-form grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto] xl:items-end">
+        <div class="table-search-field">
+            <label class="form-label">Search Adjustments</label>
+            <input class="form-control" name="search" value="@search" placeholder="Number, item, SKU, type, reason, user, or location..." />
+        </div>
+        <div>
+            <label class="form-label">Status</label>
+            <select class="form-control" name="status">
+                <option value="">All</option>
+                @foreach (var option in statuses)
+                {
+                    <option value="@option" selected="@(option == status)">@option</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label">Type</label>
+            <select class="form-control" name="adjustmentType">
+                <option value="">All</option>
+                @foreach (var option in adjustmentTypes)
+                {
+                    <option value="@option" selected="@(option == adjustmentType)">@option</option>
+                }
+            </select>
+        </div>
+        <div class="table-search-actions grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            <button class="btn btn-primary w-full" type="submit">Filter</button>
+            <a class="btn btn-secondary w-full" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="data-table-container">
+    <div class="data-table-header">
+        <span class="data-table-title">Adjustment Register</span>
+    </div>
+    <div class="table-scroll">
+        <table class="data-table inventory-table">
+            <thead>
+                <tr>
+                    <th>Adjustment</th>
+                    <th>Product</th>
+                    <th>Warehouse Place</th>
+                    <th>System Qty</th>
+                    <th>Physical Qty</th>
+                    <th>Difference</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Created By</th>
+                    <th class="actions-heading">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var adjustment in Model)
+                {
+                    var diffClass = adjustment.AdjustmentQuantity < 0 ? "badge-danger" : adjustment.AdjustmentQuantity > 0 ? "badge-active" : "badge-pending";
+                    <tr>
+                        <td>
+                            <strong>@adjustment.AdjustmentNumber</strong>
+                            <div class="dispatch-last-scan">@adjustment.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</div>
+                        </td>
+                        <td>@adjustment.Item?.Name<br /><small>@adjustment.Item?.SKU</small></td>
+                        <td>@(adjustment.StockLocation?.FullName ?? "-")</td>
+                        <td>@adjustment.SystemQuantity</td>
+                        <td>@adjustment.PhysicalQuantity</td>
+                        <td><span class="badge @diffClass">@adjustment.AdjustmentQuantity.ToString("+#;-#;0")</span></td>
+                        <td>@adjustment.Type</td>
+                        <td><span class="badge badge-info">@adjustment.Status</span></td>
+                        <td>@adjustment.CreatedBy</td>
+                        <td class="actions-cell inventory-actions-cell">
+                            <a class="btn btn-secondary" asp-action="Details" asp-route-id="@adjustment.Id" data-details-modal data-details-title="@adjustment.AdjustmentNumber">Details</a>
+                            @if (canApprove && adjustment.Status == InventoryAdjustment.PendingApprovalStatus)
+                            {
+                                <form asp-action="Approve" method="post">
+                                    <input type="hidden" name="id" value="@adjustment.Id" />
+                                    <button class="btn btn-primary" type="submit">Approve</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)
+
+@if (!Model.Any())
+{
+    <div class="empty-state mt-3">No inventory adjustments yet.</div>
+}

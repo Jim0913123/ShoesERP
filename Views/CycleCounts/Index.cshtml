@@ -1,0 +1,157 @@
+@model RedondoMvcapp.Models.PaginatedList<RedondoMvcapp.Models.CycleCount>
+
+@{
+    ViewData["Title"] = "Cycle Counts";
+    var search = ViewData["Search"] as string;
+    var status = ViewData["Status"] as string;
+    var countType = ViewData["CountType"] as string;
+    var dateFrom = ViewData["DateFrom"] as string;
+    var dateTo = ViewData["DateTo"] as string;
+    var statuses = ViewBag.Statuses as string[] ?? CycleCount.Statuses;
+    var countTypes = ViewBag.CountTypes as string[] ?? CycleCount.CountTypes;
+    var canApprove = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.WarehouseManager);
+}
+
+<div class="page-title page-title-actions flex flex-col lg:flex-row lg:items-end">
+    <div>
+        <h1>Cycle Counts</h1>
+        <p>Generate count sheets, review variances, and post approved inventory corrections.</p>
+    </div>
+    <div class="dispatch-inline-actions grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:w-auto">
+        @if (canApprove)
+        {
+            <a class="btn btn-secondary" asp-action="Reports">Reports</a>
+        }
+        <a class="btn btn-primary" asp-action="Create">Create Cycle Count</a>
+    </div>
+</div>
+
+@if (ViewData["DateFilter"] is DateFilterViewModel cycleCountDateFilter)
+{
+    @await Html.PartialAsync("_DateFilterBar", cycleCountDateFilter)
+}
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-info">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="dispatch-monitor-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+    <div class="dispatch-monitor-card dispatch-monitor-card-primary">
+        <span>Total Counts</span>
+        <strong>@((int?)ViewBag.TotalToday ?? 0)</strong>
+        <small>Cycle counts created today</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Pending Review</span>
+        <strong>@((int?)ViewBag.PendingReview ?? 0)</strong>
+        <small>Waiting for admin action</small>
+    </div>
+    <div class="dispatch-monitor-card dispatch-monitor-card-warning">
+        <span>Open Counts</span>
+        <strong>@((int?)ViewBag.OpenCounts ?? 0)</strong>
+        <small>Draft, in progress, or review</small>
+    </div>
+    <div class="dispatch-monitor-card">
+        <span>Posted Counts</span>
+        <strong>@((int?)ViewBag.PostedThisMonth ?? 0)</strong>
+        <small>Counts applied to stock</small>
+    </div>
+</div>
+
+<div class="table-filter-panel">
+    <form asp-action="Index" method="get" class="table-search-form grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto] xl:items-end">
+        <div class="table-search-field">
+            <label class="form-label">Search Cycle Counts</label>
+            <input class="form-control" name="search" value="@search" placeholder="Count number, item, SKU, user, warehouse, or location..." />
+        </div>
+        <div>
+            <label class="form-label">Status</label>
+            <select class="form-control" name="status">
+                <option value="">All</option>
+                @foreach (var option in statuses)
+                {
+                    <option value="@option" selected="@(option == status)">@option</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label">Type</label>
+            <select class="form-control" name="countType">
+                <option value="">All</option>
+                @foreach (var option in countTypes)
+                {
+                    <option value="@option" selected="@(option == countType)">@option</option>
+                }
+            </select>
+        </div>
+        <div class="table-search-actions grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            <button class="btn btn-primary w-full" type="submit">Filter</button>
+            <a class="btn btn-secondary w-full" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="data-table-container">
+    <div class="data-table-header">
+        <span class="data-table-title">Cycle Count Register</span>
+    </div>
+    <div class="table-scroll">
+        <table class="data-table inventory-table">
+            <thead>
+                <tr>
+                    <th>Count</th>
+                    <th>Scope</th>
+                    <th>Items</th>
+                    <th>Variances</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                    <th>Created By</th>
+                    <th class="actions-heading">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var count in Model)
+                {
+                    var varianceCount = count.Items.Count(row => row.VarianceQuantity != 0);
+                    <tr>
+                        <td>
+                            <strong>@count.CountNumber</strong>
+                            <div class="dispatch-last-scan">@count.Type</div>
+                        </td>
+                        <td>
+                            @(count.StockLocation?.FullName ?? count.Warehouse ?? "All warehouses")
+                            <br /><small>@(count.ProductCategory ?? "All categories")</small>
+                        </td>
+                        <td>@count.Items.Count</td>
+                        <td><span class="badge @(varianceCount > 0 ? "badge-warning" : "badge-active")">@varianceCount</span></td>
+                        <td>@count.StartDate.ToString("MMM dd") - @count.DueDate.ToString("MMM dd, yyyy")</td>
+                        <td><span class="badge badge-info">@count.Status</span></td>
+                        <td>@count.CreatedBy</td>
+                        <td class="actions-cell inventory-actions-cell">
+                            <a class="btn btn-secondary" asp-action="Details" asp-route-id="@count.Id" data-details-modal data-details-title="@count.CountNumber">Details</a>
+                            @if (canApprove && count.Status == CycleCount.PendingReviewStatus)
+                            {
+                                <form asp-action="Approve" method="post">
+                                    <input type="hidden" name="id" value="@count.Id" />
+                                    <button class="btn btn-primary" type="submit">Approve</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@await Html.PartialAsync("_Pagination", Model)
+
+@if (!Model.Any())
+{
+    <div class="empty-state mt-3">No cycle counts yet.</div>
+}
