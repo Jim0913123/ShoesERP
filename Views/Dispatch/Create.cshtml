@@ -51,6 +51,7 @@
                 <label asp-for="Quantity" class="form-label"></label>
                 <input asp-for="Quantity" class="form-control" type="number" min="1" />
                 <span asp-validation-for="Quantity" class="text-danger"></span>
+                <div class="text-muted small mt-1">Available: <span id="availableCount">@((ViewBag.AvailableQuantity == null) ? "-" : ViewBag.AvailableQuantity)</span></div>
             </div>
             <div class="col-md-6">
                 <label asp-for="StockLocationId" class="form-label"></label>
@@ -266,3 +267,38 @@
 </form>
 
 @section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }
+
+<script>
+    (function () {
+        const itemSel = document.getElementById('ItemId');
+        const locSel = document.getElementById('StockLocationId');
+        const availSpan = document.getElementById('availableCount');
+
+        if (!itemSel || !locSel || !availSpan) return;
+
+        async function fetchAvailable() {
+            const itemId = itemSel.value;
+            const loc = locSel.value;
+            if (!itemId) { availSpan.textContent = '-'; return; }
+            // only include stockLocationId when a specific location is chosen
+            const url = `${location.origin}${'@Url.Action("GetAvailable","Dispatch")'.replace(location.origin, '')}?itemId=${encodeURIComponent(itemId)}${loc ? '&stockLocationId=' + encodeURIComponent(loc) : ''}`;
+            try {
+                const res = await fetch(url, { cache: 'no-cache' });
+                if (!res.ok) throw new Error('Network');
+                const json = await res.json();
+                if (json.available === null || json.available === undefined) {
+                    availSpan.textContent = '-';
+                } else {
+                    availSpan.textContent = json.available;
+                }
+            } catch (e) {
+                availSpan.textContent = '-';
+            }
+        }
+
+        itemSel.addEventListener('change', fetchAvailable);
+        locSel.addEventListener('change', fetchAvailable);
+        // initial fetch
+        document.addEventListener('DOMContentLoaded', fetchAvailable);
+    })();
+</script>

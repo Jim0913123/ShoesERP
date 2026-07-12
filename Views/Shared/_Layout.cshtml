@@ -38,7 +38,7 @@
         var canManageAdjustments = isAdmin || isWarehouseManager || isInventoryStaff;
         var canManageCycleCounts = isAdmin || isWarehouseManager || isInventoryStaff;
         var canViewReports = isAdmin || isWarehouseManager || isDispatchStaff || isAuditor;
-        var canViewAuditLogs = isAdmin || isWarehouseManager;
+        var canViewAuditLogs = isAdmin || isWarehouseManager || isAuditor;
         var userName = User.Identity?.Name ?? "User";
         var userRole = User.Claims.FirstOrDefault(claim => claim.Type == System.Security.Claims.ClaimTypes.Role)?.Value ?? "Signed in";
         var assignedWarehouse = WarehouseAccess.GetAssignedWarehouse(User) ?? "All Warehouses";

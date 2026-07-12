@@ -105,6 +105,99 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     };
 
+    const showAuditExportStatus = (root, message, type) => {
+        const status = root.querySelector('[data-export-status], [data-audit-export-status]') ||
+            document.querySelector('[data-export-status], [data-audit-export-status]');
+        if (!status) {
+            return;
+        }
+
+        status.textContent = message;
+        status.classList.remove('is-success', 'is-error', 'is-info');
+        status.classList.add(`is-${type}`);
+        status.hidden = false;
+
+        if (type === 'success') {
+            setTimeout(() => {
+                status.hidden = true;
+            }, 4500);
+        }
+    };
+
+    const getFileNameFromDisposition = disposition => {
+        if (!disposition) {
+            return null;
+        }
+
+        const utfMatch = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+        if (utfMatch?.[1]) {
+            return decodeURIComponent(utfMatch[1].replace(/"/g, ''));
+        }
+
+        const match = disposition.match(/filename="?([^";]+)"?/i);
+        return match?.[1] || null;
+    };
+
+    const bindAuditExports = root => {
+        root.querySelectorAll('[data-audit-export], [data-file-export]').forEach(button => {
+            if (button.dataset.auditExportBound === 'true') {
+                return;
+            }
+
+            button.dataset.auditExportBound = 'true';
+            button.addEventListener('click', async event => {
+                event.preventDefault();
+                const url = button.getAttribute('href');
+                if (!url || button.classList.contains('is-loading')) {
+                    return;
+                }
+
+                const originalText = button.textContent.trim();
+                const label = button.querySelector('span');
+                button.classList.add('is-loading');
+                button.setAttribute('aria-busy', 'true');
+                if (label) {
+                    label.textContent = button.dataset.loadingText || 'Generating...';
+                }
+                showAuditExportStatus(root, button.dataset.exportLoadingMessage || 'Generating Excel export...', 'info');
+
+                try {
+                    const response = await fetch(url, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+
+                    if (response.status === 204) {
+                        showAuditExportStatus(root, button.dataset.exportEmptyMessage || 'No records available to export.', 'error');
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error('Export failed.');
+                    }
+
+                    const blob = await response.blob();
+                    const downloadUrl = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = downloadUrl;
+                    link.download = getFileNameFromDisposition(response.headers.get('Content-Disposition')) || 'audit_logs.xlsx';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    URL.revokeObjectURL(downloadUrl);
+                    showAuditExportStatus(root, button.dataset.exportSuccessMessage || 'Audit logs exported successfully.', 'success');
+                } catch (error) {
+                    showAuditExportStatus(root, button.dataset.exportErrorMessage || 'Export could not be completed. Please try again.', 'error');
+                } finally {
+                    button.classList.remove('is-loading');
+                    button.removeAttribute('aria-busy');
+                    if (label) {
+                        label.textContent = originalText || 'Export to Excel';
+                    }
+                }
+            });
+        });
+    };
+
     const refreshMainContent = async queryString => {
         const mainContent = document.querySelector('.main-content');
         if (!mainContent) {
@@ -131,6 +224,7 @@ document.addEventListener('DOMContentLoaded', function() {
             hydrateResponsiveTables(mainContent);
             bindDateFilters(mainContent);
             bindDatePreservingForms(mainContent);
+            bindAuditExports(mainContent);
             window.history.pushState({}, '', url);
         } catch (error) {
             window.location.href = url;
@@ -142,6 +236,8 @@ document.addEventListener('DOMContentLoaded', function() {
     bindDateFilters(document);
 
     bindDatePreservingForms(document);
+
+    bindAuditExports(document);
 
     window.addEventListener('popstate', async () => {
         const mainContent = document.querySelector('.main-content');
@@ -160,6 +256,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 hydrateResponsiveTables(mainContent);
                 bindDateFilters(mainContent);
                 bindDatePreservingForms(mainContent);
+                bindAuditExports(mainContent);
             }
         } finally {
             mainContent.classList.remove('is-refreshing');

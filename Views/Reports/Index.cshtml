@@ -11,6 +11,15 @@
     var movementSearch = ViewData["MovementSearch"] as string;
     var totalStock = items.Sum(x => x.Quantity);
     var inventoryValue = items.Sum(x => x.Price * x.Quantity);
+    var exportRoute = new Dictionary<string, string?>();
+    foreach (var query in Context.Request.Query)
+    {
+        if (!string.Equals(query.Key, "pageNumber", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(query.Key, "lowStockPageNumber", StringComparison.OrdinalIgnoreCase))
+        {
+            exportRoute[query.Key] = query.Value.ToString();
+        }
+    }
 }
 
 <section class="reports-hero grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(260px,360px)]">
@@ -18,6 +27,22 @@
         <span class="dashboard-eyebrow">Operational reports</span>
         <h1>Reports</h1>
         <p>Review stock risk, supplier coverage, movement history, and recent dispatch activity.</p>
+        <div class="reports-hero-actions">
+            <a class="btn btn-export-excel report-export-button"
+               asp-action="ExportExcel"
+               asp-all-route-data="exportRoute"
+               data-file-export
+               data-export-loading-message="Generating reports export..."
+               data-export-empty-message="No report data available to export."
+               data-export-success-message="Reports exported successfully."
+               data-export-error-message="Reports could not be exported. Please try again."
+               data-loading-text="Generating...">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 3h10l4 4v14H5V3Zm9 2v4h4M8 10l2.1 3L8 16h2l1.1-1.7L12.2 16h2l-2.1-3 2.1-3h-2l-1.1 1.7L10 10H8Z" />
+                </svg>
+                <span>Export to Excel</span>
+            </a>
+        </div>
     </div>
     <div class="reports-hero-summary">
         <span>Inventory Value</span>
@@ -25,6 +50,8 @@
         <small>@totalStock.ToString("N0") shoes currently tracked</small>
     </div>
 </section>
+
+<div class="audit-export-status" data-export-status role="status" aria-live="polite" hidden></div>
 
 @if (ViewData["DateFilter"] is DateFilterViewModel reportsDateFilter)
 {

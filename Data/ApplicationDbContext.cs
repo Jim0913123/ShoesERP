@@ -187,6 +187,7 @@ public class ApplicationDbContext : DbContext
             entity.Property(log => log.RecordId).HasMaxLength(80);
             entity.Property(log => log.Warehouse).HasMaxLength(80);
             entity.Property(log => log.IpAddress).HasMaxLength(80);
+            entity.Property(log => log.DeviceBrowser).HasMaxLength(512);
             entity.HasIndex(log => log.Timestamp);
             entity.HasIndex(log => log.ActionType);
             entity.HasIndex(log => log.Module);
@@ -244,6 +245,7 @@ public class ApplicationDbContext : DbContext
         var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier) ?? userName;
         var userRole = user?.FindFirstValue(ClaimTypes.Role) ?? "System";
         var ipAddress = _httpContextAccessor?.HttpContext?.Connection.RemoteIpAddress?.ToString();
+        var deviceBrowser = _httpContextAccessor?.HttpContext?.Request.Headers.UserAgent.ToString();
         var assignedWarehouse = WarehouseAccess.GetAssignedWarehouse(user ?? new ClaimsPrincipal()) ?? "All Warehouses";
 
         foreach (var entry in ChangeTracker.Entries()
@@ -283,7 +285,8 @@ public class ApplicationDbContext : DbContext
                     OldValue = oldValues is null ? null : JsonSerializer.Serialize(oldValues),
                     NewValue = newValues is null ? null : JsonSerializer.Serialize(newValues),
                     Timestamp = DateTime.UtcNow,
-                    IpAddress = ipAddress
+                    IpAddress = ipAddress,
+                    DeviceBrowser = deviceBrowser
                 }));
         }
 

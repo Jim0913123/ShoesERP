@@ -45,4 +45,8 @@ public class AuditLog
     [StringLength(80)]
     [Display(Name = "IP Address")]
     public string? IpAddress { get; set; }
+
+    [StringLength(512)]
+    [Display(Name = "Device/Browser")]
+    public string? DeviceBrowser { get; set; }
 }

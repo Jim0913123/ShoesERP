@@ -108,6 +108,7 @@ public class DispatchController : Controller
     public async Task<IActionResult> Create()
     {
         await LoadLists();
+        ViewBag.AvailableQuantity = null;
         return View(new Dispatch
         {
             DispatchDate = DateTime.Today,
@@ -138,23 +139,29 @@ public class DispatchController : Controller
         }
 
         var item = await _context.Items.FindAsync(dispatch.ItemId);
+        // no special normalization for StockLocationId; empty means no specific location
+        int? availableQuantity = null;
         if (item is null)
         {
             ModelState.AddModelError(nameof(Dispatch.ItemId), "Please select an item.");
-        }
-        else if (await GetAvailableQuantityAsync(dispatch.ItemId, dispatch.StockLocationId) < dispatch.Quantity)
-        {
-            ModelState.AddModelError(nameof(Dispatch.Quantity), "Dispatch quantity is greater than available stock in the selected warehouse after reservations.");
-        }
-
-        if (dispatch.StockLocationId is null)
-        {
-            ModelState.AddModelError(nameof(Dispatch.StockLocationId), "Please select the warehouse location.");
+            ViewBag.AvailableQuantity = null;
         }
         else
         {
+            availableQuantity = await GetAvailableQuantityAsync(dispatch.ItemId, dispatch.StockLocationId);
+            if (availableQuantity.HasValue && availableQuantity.Value < dispatch.Quantity)
+            {
+                ModelState.AddModelError(nameof(Dispatch.Quantity), "Dispatch quantity is greater than available stock in the selected warehouse after reservations.");
+            }
+
+            ViewBag.AvailableQuantity = availableQuantity;
+        }
+
+        // If a specific stock location was chosen, validate it. If null, we treat as 'All locations' and allow.
+        if (dispatch.StockLocationId.HasValue)
+        {
             var locationExists = await _context.StockLocations
-                .AnyAsync(location => location.Id == dispatch.StockLocationId);
+                .AnyAsync(location => location.Id == dispatch.StockLocationId.Value);
             if (!locationExists)
             {
                 ModelState.AddModelError(nameof(Dispatch.StockLocationId), "Please select a valid warehouse location.");
@@ -281,7 +288,7 @@ public class DispatchController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [Authorize(Roles = AppRoles.DispatchStaff)]
+    [Authorize(Roles = AppRoles.Admin + "," + AppRoles.DispatchStaff)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateStatus(int id, string deliveryStatus)
@@ -501,6 +508,21 @@ public class DispatchController : Controller
         return itemQuantity - reservedQuantity;
     }
 
+    [Authorize(Policy = AppPolicies.RequestDispatch)]
+    [HttpGet]
+    public async Task<IActionResult> GetAvailable(int itemId, int? stockLocationId)
+    {
+        if (itemId <= 0)
+        {
+            return Json(new { available = (int?)null });
+        }
+
+        // no special normalization here; missing stockLocationId means aggregate across locations
+
+        var available = await GetAvailableQuantityAsync(itemId, stockLocationId);
+        return Json(new { available });
+    }
+
     private async Task ApplyStatusAsync(Dispatch dispatch, string status)
     {
         dispatch.DeliveryStatus = status;
@@ -557,6 +579,7 @@ public class DispatchController : Controller
 
     private static readonly string[] DispatchWorkflowStatuses =
     [
+        Dispatch.ApprovedStatus,
         Dispatch.PickingStatus,
         Dispatch.PackingStatus,
         Dispatch.ReadyForDispatchStatus,

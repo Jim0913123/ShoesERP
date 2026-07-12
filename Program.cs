@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using RedondoMvcapp.Data;
 using RedondoMvcapp.Security;
+using RedondoMvcapp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<AuditLogExcelExportService>();
+builder.Services.AddScoped<ReportsExcelExportService>();
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -406,8 +409,12 @@ using (var scope = app.Services.CreateScope())
                     [OldValue] nvarchar(max) NULL,
                     [NewValue] nvarchar(max) NULL,
                     [Timestamp] datetime2 NOT NULL,
-                    [IpAddress] nvarchar(80) NULL
+                    [IpAddress] nvarchar(80) NULL,
+                    [DeviceBrowser] nvarchar(512) NULL
                 );
+
+            IF COL_LENGTH('AuditLogs', 'DeviceBrowser') IS NULL
+                ALTER TABLE [AuditLogs] ADD [DeviceBrowser] nvarchar(512) NULL;
 
             IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = 'IX_AuditLogs_Timestamp' AND [object_id] = OBJECT_ID('AuditLogs'))
                 CREATE INDEX [IX_AuditLogs_Timestamp] ON [AuditLogs] ([Timestamp]);

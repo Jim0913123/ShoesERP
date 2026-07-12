@@ -11,6 +11,14 @@
     var actionTypes = ViewBag.ActionTypes as List<string> ?? [];
     var modules = ViewBag.Modules as List<string> ?? [];
     var warehouses = ViewBag.Warehouses as List<string> ?? [];
+    var exportRoute = new Dictionary<string, string?>();
+    foreach (var query in Context.Request.Query)
+    {
+        if (!string.Equals(query.Key, "pageNumber", StringComparison.OrdinalIgnoreCase))
+        {
+            exportRoute[query.Key] = query.Value.ToString();
+        }
+    }
 }
 
 <div class="page-title page-title-actions">
@@ -18,7 +26,31 @@
         <h1>Audit Logs</h1>
         <p>Read-only system trail for user activity, record changes, and operational events.</p>
     </div>
+    @if (Model.TotalCount > 0)
+    {
+        <a class="btn btn-export-excel"
+           asp-action="ExportExcel"
+           asp-all-route-data="exportRoute"
+           data-audit-export
+           data-loading-text="Generating...">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h10l4 4v14H5V3Zm9 2v4h4M8 10l2.1 3L8 16h2l1.1-1.7L12.2 16h2l-2.1-3 2.1-3h-2l-1.1 1.7L10 10H8Z" />
+            </svg>
+            <span>Export to Excel</span>
+        </a>
+    }
+    else
+    {
+        <button class="btn btn-export-excel" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h10l4 4v14H5V3Zm9 2v4h4M8 10l2.1 3L8 16h2l1.1-1.7L12.2 16h2l-2.1-3 2.1-3h-2l-1.1 1.7L10 10H8Z" />
+            </svg>
+            <span>No logs to export</span>
+        </button>
+    }
 </div>
+
+<div class="audit-export-status" data-audit-export-status role="status" aria-live="polite" hidden></div>
 
 @if (ViewData["DateFilter"] is DateFilterViewModel auditDateFilter)
 {
@@ -112,6 +144,7 @@
 @if (!Model.Any())
 {
     <div class="empty-state mt-3">No audit logs matched the selected filters.</div>
+    <div class="empty-state mt-3">No audit logs available to export.</div>
 }
 
 @functions {

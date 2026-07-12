@@ -9,11 +9,12 @@
     var statusPhotoFileName = string.IsNullOrWhiteSpace(Model.PhotoProofReference)
         ? null
         : System.IO.Path.GetFileName(Model.PhotoProofReference);
-    var canUpdateWorkflow = User.IsInRole(AppRoles.DispatchStaff) &&
+    var canUpdateWorkflow = (User.IsInRole(AppRoles.DispatchStaff) || User.IsInRole(AppRoles.Admin)) &&
         Model.DeliveryStatus is Dispatch.ApprovedStatus or Dispatch.PickingStatus or Dispatch.PackingStatus or Dispatch.ReadyForDispatchStatus or Dispatch.InTransitStatus;
     var canUploadStatusPhoto = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.DispatchStaff);
     var workflowStatuses = new[]
     {
+        Dispatch.ApprovedStatus,
         Dispatch.PickingStatus,
         Dispatch.PackingStatus,
         Dispatch.ReadyForDispatchStatus,

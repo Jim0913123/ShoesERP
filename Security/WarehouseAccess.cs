@@ -44,9 +44,14 @@ public static class WarehouseAccess
             return true;
         }
 
+        if (location is null)
+        {
+            // Allow warehouse-scoped users to view dispatches that have not been tied to a specific stock location.
+            return true;
+        }
+
         var assignedWarehouse = GetAssignedWarehouse(user);
         return !string.IsNullOrWhiteSpace(assignedWarehouse) &&
-            location is not null &&
             (string.Equals(assignedWarehouse, location.Warehouse, StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(assignedWarehouse, location.Zone, StringComparison.OrdinalIgnoreCase));
     }
@@ -79,7 +84,7 @@ public static class WarehouseAccess
     public static IQueryable<Dispatch> ApplyToDispatches(IQueryable<Dispatch> query, ClaimsPrincipal user)
     {
         return IsWarehouseScoped(user, out var warehouse)
-            ? query.Where(dispatch => dispatch.StockLocation != null &&
+            ? query.Where(dispatch => dispatch.StockLocation == null ||
                 (dispatch.StockLocation.Warehouse == warehouse || dispatch.StockLocation.Zone == warehouse))
             : query;
     }
